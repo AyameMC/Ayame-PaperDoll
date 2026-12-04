@@ -78,10 +78,9 @@ public class ConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        this.tabs = generateTabs();
-        this.addRenderableWidget(this.tabNav = MenuTabBar
-                .builder(this.tabManager, this.width)
-                .addTabs(tabs).build());
+        var builder = MenuTabBar.builder(this.tabManager, this.width);
+        this.tabs = generateTabs(builder);
+        this.tabNav = this.addRenderableWidget(builder.build());
 
         int tabIdx = AyamePaperDoll.CONFIGS.lastConfigTabIdx.getValue();
         if (tabIdx < 0 || tabIdx >= tabs.length)
@@ -90,7 +89,7 @@ public class ConfigScreen extends Screen {
         this.repositionElements();
     }
 
-    private Tab[] generateTabs() {
+    private Tab[] generateTabs(MenuTabBar.Builder builder) {
         var tabs = new ArrayList<Tab>();
         var categoryLists = new HashMap<Identifier, ListWidget>();
         for (var option : options) {
@@ -100,17 +99,16 @@ public class ConfigScreen extends Screen {
                 AyamePaperDoll.LOGGER.error("Could not find widget for option {}", option.getId());
                 continue;
             }
-            var label = new StringWidget(option.getName(), this.minecraft.font);
-            label.setTooltip(Tooltip.create(option.getDescription()));
 
             var category = option.getCategory();
             if (!categoryLists.containsKey(category)) {
-                var tab = new Tab(Component.translatable("config.%s.category.%s".formatted(category.getNamespace(), category.getPath())));
+                var tab = new Tab();
                 var list = new ListWidget(this.width, this.height - TAB_BUTTON_HEIGHT, TAB_BUTTON_HEIGHT, ENTRY_HEIGHT);
                 this.listWidgets.add(list);
                 tab.addChild(list);
                 tabs.add(tab);
                 categoryLists.put(category, list);
+                builder.addTab(Component.translatable("config.%s.category.%s".formatted(category.getNamespace(), category.getPath())), tab);
             }
             categoryLists.get(category).addEntry(configEntryOptional.get());
 
@@ -122,7 +120,7 @@ public class ConfigScreen extends Screen {
             }
         }
 
-        if (tabs.isEmpty()) tabs.add(new Tab(Component.nullToEmpty("")));
+        if (tabs.isEmpty()) builder.addTab(Component.nullToEmpty(""), new Tab());
         return tabs.toArray(Tab[]::new);
     }
 

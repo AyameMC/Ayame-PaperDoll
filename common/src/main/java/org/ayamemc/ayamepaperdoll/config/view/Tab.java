@@ -23,8 +23,6 @@ package org.ayamemc.ayamepaperdoll.config.view;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +33,6 @@ import java.util.function.Consumer;
  * {@link net.minecraft.client.gui.components.tabs.TabNavigationBar} instances
  */
 public class Tab implements net.minecraft.client.gui.components.tabs.Tab {
-    private final Component title;
     private final List<AbstractWidget> children;
 
     public Tab(Component title) {
@@ -45,16 +42,6 @@ public class Tab implements net.minecraft.client.gui.components.tabs.Tab {
 
     public void addChild(AbstractWidget child) {
         this.children.add(child);
-    }
-
-    @Override
-    public @NotNull Component getTabTitle() {
-        return this.title;
-    }
-
-    @Override
-    public @NotNull Component getTabExtraNarration() {
-        return title;
     }
 
     /**
