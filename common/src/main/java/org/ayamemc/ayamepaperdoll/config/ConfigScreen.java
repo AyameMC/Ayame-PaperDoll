@@ -117,7 +117,11 @@ public class ConfigScreen extends Screen {
             }
         }
 
-        if (tabs.isEmpty()) builder.addTab(Component.nullToEmpty(""), new Tab());
+        if (tabs.isEmpty()) {
+            var tab = new Tab();
+            tabs.add(tab);
+            builder.addTab(Component.nullToEmpty(""), tab);
+        };
         return tabs.toArray(Tab[]::new);
     }
 
