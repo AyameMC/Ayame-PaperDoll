@@ -26,12 +26,10 @@ import net.minecraft.resources.Identifier;
 import org.ayamemc.ayamepaperdoll.AyamePaperDoll;
 
 public class ListWidget extends ContainerObjectSelectionList<ListWidget.ListEntry> implements Retextured {
-
-    private int rowWidth;
+    private static final int LIST_WIDTH_OFFSET = 50;
 
     public ListWidget(int width, int height, int top, int entryHeight) {
         super(Minecraft.getInstance(), width, height, top, entryHeight);
-        this.rowWidth = super.getRowWidth();
     }
 
     @Override
@@ -41,15 +39,7 @@ public class ListWidget extends ContainerObjectSelectionList<ListWidget.ListEntr
 
     @Override
     public int getRowWidth() {
-        return this.rowWidth;
-    }
-
-    public void setRowWidth(int rowWidth) {
-        this.rowWidth = rowWidth;
-        for(ListEntry entry : this.children()){
-            entry.setX(getRowLeft());
-            entry.setWidth(rowWidth);
-        }
+        return this.width - LIST_WIDTH_OFFSET;
     }
 
     @Override

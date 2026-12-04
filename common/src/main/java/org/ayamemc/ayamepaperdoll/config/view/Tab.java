@@ -33,14 +33,13 @@ import java.util.function.Consumer;
  * {@link net.minecraft.client.gui.components.tabs.TabNavigationBar} instances
  */
 public class Tab implements net.minecraft.client.gui.components.tabs.Tab {
-    private final List<AbstractWidget> children;
+    private final List<ListWidget> children;
 
-    public Tab(Component title) {
-        this.title = title;
+    public Tab() {
         this.children = new ArrayList<>();
     }
 
-    public void addChild(AbstractWidget child) {
+    public void addChild(ListWidget child) {
         this.children.add(child);
     }
 
@@ -52,11 +51,9 @@ public class Tab implements net.minecraft.client.gui.components.tabs.Tab {
         children.forEach(consumer);
     }
 
-    /**
-     * Seems useless here
-     */
     @Override
     public void doLayout(ScreenRectangle tabArea) {
+        this.children.forEach(listWidget -> listWidget.updateSizeAndPosition(tabArea.width(), tabArea.height(), tabArea.top()));
     }
 
     @Override

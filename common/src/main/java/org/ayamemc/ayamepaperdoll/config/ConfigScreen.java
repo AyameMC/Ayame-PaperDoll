@@ -30,6 +30,7 @@ import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -50,13 +51,11 @@ import java.util.List;
 public class ConfigScreen extends Screen {
     private static final int TAB_BUTTON_HEIGHT = 24;
     private static final int ENTRY_HEIGHT = 30;
-    private static final int LIST_WIDTH_OFFSET = -50;
 
     private final Screen lastScreen;
 
     private final PaperDollRenderer previewHud;
     private final TabManager tabManager;
-    private final List<ListWidget> listWidgets;
     private final List<? extends ConfigOption<?>> options;
     private Tab[] tabs;
     private TabNavigationBar tabNav;
@@ -73,7 +72,6 @@ public class ConfigScreen extends Screen {
         this.previewHud = PaperDollRenderer.getInstance();
         this.tabManager = new TabManager(this::addRenderableWidget, this::removeWidget);
         this.options = options;
-        this.listWidgets = new ArrayList<>();
     }
 
     @Override
@@ -104,7 +102,6 @@ public class ConfigScreen extends Screen {
             if (!categoryLists.containsKey(category)) {
                 var tab = new Tab();
                 var list = new ListWidget(this.width, this.height - TAB_BUTTON_HEIGHT, TAB_BUTTON_HEIGHT, ENTRY_HEIGHT);
-                this.listWidgets.add(list);
                 tab.addChild(list);
                 tabs.add(tab);
                 categoryLists.put(category, list);
@@ -129,10 +126,7 @@ public class ConfigScreen extends Screen {
         if (this.tabNav == null) return;
 
         this.tabNav.arrangeElements(this.width);
-        for (var listWidget : this.listWidgets) {
-            listWidget.setSize(this.width, this.height - TAB_BUTTON_HEIGHT);
-            listWidget.setRowWidth(this.width + LIST_WIDTH_OFFSET);
-        }
+        tabManager.setTabArea(new ScreenRectangle(0, TAB_BUTTON_HEIGHT, this.width, this.height - TAB_BUTTON_HEIGHT));
     }
 
     @Override
@@ -256,7 +250,6 @@ public class ConfigScreen extends Screen {
             // clear everything and re-init, AVOID MEMORY LEAK
             int tabIdx = ArrayUtils.indexOf(tabs, tabManager.getCurrentTab());
             this.clearWidgets();
-            this.listWidgets.clear();
             this.init();
             this.tabNav.selectTab(tabIdx, false);
         };
