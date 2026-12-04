@@ -268,13 +268,13 @@ public class ConfigWidgetRegistry {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             label.setPosition(getContentX(), getContentY() + LABEL_Y_OFFSET);
             reset.setPosition(getContentX() + getContentWidth() - reset.getWidth(), getContentY());
             widget.setPosition(getContentX()+ getContentWidth() - reset.getWidth() - widget.getWidth() - GAP_WIDTH,getContentY());
-            widget.extractRenderState(graphics, mouseX, mouseY, a);
-            reset.extractRenderState(graphics, mouseX, mouseY, a);
-            label.extractRenderState(graphics, mouseX, mouseY, a);
+            widget.extractRenderState(graphics);
+            reset.extractRenderState(graphics);
+            label.extractRenderState(graphics);
         }
     }
 

@@ -23,7 +23,7 @@ package org.ayamemc.ayamepaperdoll.hud;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.*;
 import net.minecraft.util.LightCoordsUtil;
@@ -85,8 +85,8 @@ public class PaperDollRenderer {
             int blockLight = world.getBrightness(LightLayer.BLOCK, BlockPos.containing(entity.getEyePosition(tickDelta)));
             int skyLight = world.getBrightness(LightLayer.SKY, BlockPos.containing(entity.getEyePosition(tickDelta)));
             int min = CONFIGS.worldLightMin.getValue();
-            blockLight = Mth.clamp(blockLight, min, 15);
-            skyLight = Mth.clamp(skyLight, min, 15);
+            blockLight = Math.clamp(blockLight, min, 15);
+            skyLight = Math.clamp(skyLight, min, 15);
             return LightCoordsUtil.pack(blockLight, skyLight);
         }
         return LightCoordsUtil.pack(15, 15);
@@ -94,7 +94,7 @@ public class PaperDollRenderer {
 
     private static float getFallFlyingLeaning(LivingEntity entity, float partialTicks) {
         float ticks = partialTicks + entity.getFallFlyingTicks();
-        return Mth.clamp(ticks * ticks / 100f, 0f, 1f);
+        return Math.clamp(ticks * ticks / 100f, 0f, 1f);
     }
 
     public static boolean shouldLockRotationYaw() {
@@ -104,9 +104,9 @@ public class PaperDollRenderer {
     }
 
     /**
-     * Mimics the code in {@link InventoryScreen#extractEntityInInventoryFollowsMouse}
+     * Mimics the code in {@link EntityPortraitWidget#extractEntityInInventoryFollowsMouse}
      */
-    public void extractPaperdoll(GuiGraphicsExtractor graphics, float a) {
+    public void extractPaperdoll(GuiGraphicsExtractor graphics) {
         if (minecraft.level == null || minecraft.player == null || !CONFIGS.displayPaperDoll.getValue()) return;
         LivingEntity targetEntity = minecraft.level.players().stream().filter(p -> p.getName().getString().equals(CONFIGS.playerName.getValue())).findFirst().orElse(minecraft.player);
         if (CONFIGS.spectatorAutoSwitch.getValue() && minecraft.player.isSpectator()) {
@@ -118,6 +118,8 @@ public class PaperDollRenderer {
             }
         }
 
+        final float partialTicks = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+
         Configs.PoseOffsetMethod poseOffsetMethod = CONFIGS.poseOffsetMethod.getValue();
 
         var backup = new DataBackup<>(targetEntity, LIVINGENTITY_BACKUP_ENTRIES);
@@ -125,7 +127,7 @@ public class PaperDollRenderer {
 
         boolean forceStanding = poseOffsetMethod == Configs.PoseOffsetMethod.FORCE_STANDING;
 
-        transformEntity(targetEntity, a, forceStanding);
+        transformEntity(targetEntity, partialTicks, forceStanding);
 
         EntityRenderState vehicleRenderState = null;
         Vector3f vehicleOffset = null;
@@ -135,26 +137,26 @@ public class PaperDollRenderer {
             assert vehicle != null;
 
             // get the overall yaw before transforming
-            var yawLerped = vehicle.getViewYRot(a);
+            var yawLerped = vehicle.getViewYRot(partialTicks);
 
             // FIXME: NEVERFIX - the rendered yaw of minecart is determined non-trivially in its MinecartEntityRenderer#render, so it cannot be fixed to 0 easily
             if (vehicle instanceof LivingEntity livingVehicle) {
                 vehicleBackup = new DataBackup<>(livingVehicle, LIVINGENTITY_BACKUP_ENTRIES);
                 vehicleBackup.save();
-                transformEntity(livingVehicle, a, false);
+                transformEntity(livingVehicle, partialTicks, false);
             }
 
-            vehicleRenderState = extractRenderState(vehicle, a, false);
-            vehicleOffset = vehicle.getPosition(a).subtract(targetEntity.getPosition(a))
+            vehicleRenderState = extractRenderState(vehicle, partialTicks, false);
+            vehicleOffset = vehicle.getPosition(partialTicks).subtract(targetEntity.getPosition(partialTicks))
                     .yRot((float) Math.toRadians(yawLerped+180)).toVector3f();// undo the rotation
         }
 
-        var targetRenderState = extractRenderState(targetEntity, a, forceStanding);
+        var targetRenderState = extractRenderState(targetEntity, partialTicks, forceStanding);
 
         extractPaperdoll(
                 graphics,
                 targetRenderState,
-                new Vector3f(0, (float) getPoseOffsetY(targetEntity, a, poseOffsetMethod), 0),
+                new Vector3f(0, (float) getPoseOffsetY(targetEntity, partialTicks, poseOffsetMethod), 0),
                 vehicleRenderState,
                 vehicleOffset
         );
@@ -215,11 +217,11 @@ public class PaperDollRenderer {
         final double headYaw = CONFIGS.headYaw.getValue(), headYawRange = CONFIGS.headYawRange.getValue();
         final double bodyYaw = CONFIGS.bodyYaw.getValue(), bodyYawRange = CONFIGS.bodyYawRange.getValue();
         final double pitch = CONFIGS.pitch.getValue(), pitchRange = CONFIGS.pitchRange.getValue();
-        final float headClamp = (float) Mth.clamp(Mth.wrapDegrees(headLerp), headYaw - headYawRange, headYaw + headYawRange);
+        final float headClamp = (float) Math.clamp(Mth.wrapDegrees(headLerp), headYaw - headYawRange, headYaw + headYawRange);
         final float bodyLerp = Mth.lerp(partialTicks, targetEntity.yBodyRotO, targetEntity.yBodyRot);
         final float diff = headLerp - bodyLerp;
-        final float bodyClamp = (float) Mth.clamp(Mth.wrapDegrees(headClamp - diff), bodyYaw - bodyYawRange, bodyYaw + bodyYawRange);
-        final float pitchClamp = (float) (Mth.clamp(Mth.lerp(partialTicks, targetEntity.xRotO, targetEntity.getXRot()), -pitchRange, pitchRange) + pitch);
+        final float bodyClamp = (float) Math.clamp(Mth.wrapDegrees(headClamp - diff), bodyYaw - bodyYawRange, bodyYaw + bodyYawRange);
+        final float pitchClamp = (float) (Math.clamp(Mth.lerp(partialTicks, targetEntity.xRotO, targetEntity.getXRot()), -pitchRange, pitchRange) + pitch);
         final RotationMode rotationMode = CONFIGS.rotationMode.getValue();
 
         // 头部锁定
@@ -285,12 +287,11 @@ public class PaperDollRenderer {
         );
     }
 
-    //also check =InventoryScreen#extractRenderState
-    private EntityRenderState extractRenderState(Entity targetEntity, float a, boolean forceStanding){
+    private EntityRenderState extractRenderState(Entity targetEntity, float partialTicks, boolean forceStanding){
         EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
         EntityRenderer<? super Entity, ?> entityRenderer = entityRenderDispatcher.getRenderer(targetEntity);
-        EntityRenderState state = entityRenderer.createRenderState(targetEntity, a);
-        state.lightCoords = getLight(targetEntity, a);
+        EntityRenderState state = entityRenderer.createRenderState(targetEntity, partialTicks);
+        state.lightCoords = getLight(targetEntity, partialTicks);
         state.shadowPieces.clear();
         state.outlineColor = 0;
 

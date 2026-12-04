@@ -20,7 +20,6 @@
 
 package org.ayamemc.ayamepaperdoll.handler;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -39,7 +38,7 @@ public class EventHandler {
     public static Screen lastScreen;
 
     @SuppressWarnings("DataFlowIssue")
-    public static void renderPaperDoll(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public static void renderPaperDoll(GuiGraphicsExtractor graphics) {
         final Player player = minecraft.player;
         final Pose playerPose = player.getPose();
         final var gui = minecraft.gui;
@@ -54,7 +53,7 @@ public class EventHandler {
 
 
         ) {
-            paperDollRenderer.extractPaperdoll(graphics, deltaTracker.getGameTimeDeltaPartialTick(true));
+            paperDollRenderer.extractPaperdoll(graphics);
         }
     }
 

@@ -142,12 +142,10 @@ public class ConfigScreen extends Screen {
         // -1 will become 0 after validation
         AyamePaperDoll.CONFIGS.lastConfigTabIdx.setValue(ArrayUtils.indexOf(tabs, tabManager.getCurrentTab()));
 
-        //noinspection DataFlowIssue
         this.minecraft.gui.setScreen(lastScreen);
         AyamePaperDoll.CONFIG_PERSISTENCE.save(AyamePaperDoll.CONFIGS.getOptions());
     }
 
-    @SuppressWarnings("DataFlowIssue")
     @Override
     protected void extractBlurredBackground(final GuiGraphicsExtractor graphics) {
         if (minecraft.level == null || !AyamePaperDoll.CONFIGS.disableConfigScreenBlur.getValue()) {
@@ -156,15 +154,12 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         // only render when the screen is opened in game
-        //noinspection DataFlowIssue
         if (this.minecraft.level != null) {
-            this.previewHud.extractPaperdoll(graphics, this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
-            // put behind GUI
-            graphics.pose().translate(0,0);
+            this.previewHud.extractPaperdoll(graphics);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     @Override
@@ -183,7 +178,6 @@ public class ConfigScreen extends Screen {
 
     private ListWidget.ListEntry getPresetsConfigEntry() {
         final int buttonWidth = 70, gap = 10, buttonHeight = 20, labelYOffset = 7;
-        @SuppressWarnings("DataFlowIssue")
         var presetLabel = new StringWidget(Component.translatable("config.%s.option.presets".formatted(AyamePaperDoll.MOD_ID)), this.minecraft.font);
         presetLabel.setTooltip(Tooltip.create(Component.translatable("config.%s.option.presets.desc".formatted(AyamePaperDoll.MOD_ID))));
         var topLeft = new ConfigWidgetRegistry.ConfigButton(buttonWidth, buttonHeight, getPresetText("top_left"), getPresetPressAction(AyamePaperDoll.CONFIGS.topLeft));
@@ -203,19 +197,18 @@ public class ConfigScreen extends Screen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 presetLabel.setPosition(getContentX(), getContentY() + labelYOffset);
                 topLeft.setPosition(getContentX() + getContentWidth() - buttonWidth * 4 - gap * 3, getContentY());
                 topRight.setPosition(getContentX() + getContentWidth() - buttonWidth * 3 - gap * 2, getContentY());
                 bottomLeft.setPosition(getContentX() + getContentWidth() - buttonWidth * 2 - gap, getContentY());
                 bottomRight.setPosition(getContentX() + getContentWidth() - buttonWidth, getContentY());
 
-                for (AbstractWidget child : children) child.extractRenderState(graphics, mouseX, mouseY, a);
+                for (AbstractWidget child : children) child.extractRenderState(graphics);
             }
         };
     }
 
-    @SuppressWarnings("DataFlowIssue")
     private ListWidget.ListEntry getVisualConfigEditorLabelEntry() {
         final int buttonWidth = 140, buttonHeight = 20;
 
@@ -231,10 +224,10 @@ public class ConfigScreen extends Screen {
         var children = List.of(visualConfigEditorButton);
         return new ListWidget.ListEntry() {
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 visualConfigEditorButton.setPosition((getContentX()+ getContentWidth() - buttonWidth) / 2, getContentY());
 
-                for (AbstractWidget child : children) child.extractRenderState(graphics, mouseX, mouseY, a);
+                for (AbstractWidget child : children) child.extractRenderState(graphics);
             }
 
             @Override
