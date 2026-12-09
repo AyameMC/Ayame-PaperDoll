@@ -27,10 +27,11 @@ import com.mojang.math.Axis;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
@@ -42,9 +43,6 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-
-import java.util.Optional;
-import java.util.OptionalDouble;
 
 public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
     private final EntityRenderDispatcher entityRenderDispatcher;
@@ -115,7 +113,7 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
 
         try (
             FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(this.submitNodeStorage);
-            RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Picture in picture", this.textureView, Optional.empty(), this.depthTextureView, OptionalDouble.empty());
+            RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Picture in picture", RenderPassLayouts.COLOR_DEPTH, this.textureView, this.depthTextureView);
         ) {
             RenderSystem.bindDefaultUniforms(renderPass);
             FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
@@ -139,7 +137,7 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         }
         guiRenderState.addBlitToCurrentLayer(
 			new BlitRenderState(
-				RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
+                GuiPipeline.TEXTURED_PREMULTIPLIED_ALPHA,
 				TextureSetup.singleTexture(this.textureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
 				renderState.pose(),
 				renderState.x0(),

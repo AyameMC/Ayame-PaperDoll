@@ -22,8 +22,8 @@ package org.ayamemc.ayamepaperdoll.mixin.retexture;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.resources.Identifier;
 import org.ayamemc.ayamepaperdoll.config.view.Retextured;
@@ -36,13 +36,13 @@ public abstract class AbstractScrollAreaMixin {
      * This is an incomplete implementation. The background and separator/header/footer are untouched.
      */
     @WrapOperation(method = "extractScrollbar", at = {
-            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
     })
-    public void drawTransparentTextFieldTexture(GuiGraphicsExtractor instance, RenderPipeline renderPipeline, Identifier location, int x, int y, int width, int height, Operation<Void> original) {
+    public void drawTransparentTextFieldTexture(GuiGraphicsExtractor instance, GuiPipeline guiPipeline, Identifier location, int x, int y, int width, int height, Operation<Void> original) {
         if (this instanceof Retextured retextured) {
-            original.call(instance, renderPipeline, retextured.retexture(location), x, y, width, height);
+            original.call(instance, guiPipeline, retextured.retexture(location), x, y, width, height);
         } else {
-            original.call(instance, renderPipeline, location, x, y, width, height);
+            original.call(instance, guiPipeline, location, x, y, width, height);
         }
     }
 }

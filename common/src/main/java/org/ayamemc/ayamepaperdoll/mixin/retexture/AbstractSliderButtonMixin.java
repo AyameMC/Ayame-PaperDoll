@@ -22,8 +22,8 @@ package org.ayamemc.ayamepaperdoll.mixin.retexture;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.resources.Identifier;
 import org.ayamemc.ayamepaperdoll.config.view.Retextured;
@@ -33,13 +33,13 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(AbstractSliderButton.class)
 public abstract class AbstractSliderButtonMixin {
     @WrapOperation(method = "extractWidgetRenderState", at = {
-            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V")
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V")
     })
-    public void drawTransparentTextFieldTexture(GuiGraphicsExtractor instance, RenderPipeline renderPipeline, Identifier location, int x, int y, int width, int height, int color, Operation<Void> original) {
+    public void drawTransparentTextFieldTexture(GuiGraphicsExtractor instance, GuiPipeline guiPipeline, Identifier location, int x, int y, int width, int height, int color, Operation<Void> original) {
         if (this instanceof Retextured retextured) {
-            original.call(instance, renderPipeline, retextured.retexture(location), x, y, width, height, color);
+            original.call(instance, guiPipeline, retextured.retexture(location), x, y, width, height, color);
         } else {
-            original.call(instance, renderPipeline, location, x, y, width, height, color);
+            original.call(instance, guiPipeline, location, x, y, width, height, color);
         }
     }
 }

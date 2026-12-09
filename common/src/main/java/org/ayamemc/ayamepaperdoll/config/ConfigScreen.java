@@ -30,6 +30,7 @@ import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -50,13 +51,11 @@ import java.util.List;
 public class ConfigScreen extends Screen {
     private static final int TAB_BUTTON_HEIGHT = 24;
     private static final int ENTRY_HEIGHT = 30;
-    private static final int LIST_WIDTH_OFFSET = -50;
 
     private final Screen lastScreen;
 
     private final PaperDollRenderer previewHud;
     private final TabManager tabManager;
-    private final List<ListWidget> listWidgets;
     private final List<? extends ConfigOption<?>> options;
     private Tab[] tabs;
     private TabNavigationBar tabNav;
@@ -73,15 +72,13 @@ public class ConfigScreen extends Screen {
         this.previewHud = PaperDollRenderer.getInstance();
         this.tabManager = new TabManager(this::addRenderableWidget, this::removeWidget);
         this.options = options;
-        this.listWidgets = new ArrayList<>();
     }
 
     @Override
     protected void init() {
-        this.tabs = generateTabs();
-        this.addRenderableWidget(this.tabNav = MenuTabBar
-                .builder(this.tabManager, this.width)
-                .addTabs(tabs).build());
+        var builder = MenuTabBar.builder(this.tabManager, this.width);
+        this.tabs = generateTabs(builder);
+        this.tabNav = this.addRenderableWidget(builder.build());
 
         int tabIdx = AyamePaperDoll.CONFIGS.lastConfigTabIdx.getValue();
         if (tabIdx < 0 || tabIdx >= tabs.length)
@@ -90,7 +87,7 @@ public class ConfigScreen extends Screen {
         this.repositionElements();
     }
 
-    private Tab[] generateTabs() {
+    private Tab[] generateTabs(MenuTabBar.Builder builder) {
         var tabs = new ArrayList<Tab>();
         var categoryLists = new HashMap<Identifier, ListWidget>();
         for (var option : options) {
@@ -100,17 +97,15 @@ public class ConfigScreen extends Screen {
                 AyamePaperDoll.LOGGER.error("Could not find widget for option {}", option.getId());
                 continue;
             }
-            var label = new StringWidget(option.getName(), this.minecraft.font);
-            label.setTooltip(Tooltip.create(option.getDescription()));
 
             var category = option.getCategory();
             if (!categoryLists.containsKey(category)) {
-                var tab = new Tab(Component.translatable("config.%s.category.%s".formatted(category.getNamespace(), category.getPath())));
+                var tab = new Tab();
                 var list = new ListWidget(this.width, this.height - TAB_BUTTON_HEIGHT, TAB_BUTTON_HEIGHT, ENTRY_HEIGHT);
-                this.listWidgets.add(list);
                 tab.addChild(list);
                 tabs.add(tab);
                 categoryLists.put(category, list);
+                builder.addTab(Component.translatable("config.%s.category.%s".formatted(category.getNamespace(), category.getPath())), tab);
             }
             categoryLists.get(category).addEntry(configEntryOptional.get());
 
@@ -122,7 +117,11 @@ public class ConfigScreen extends Screen {
             }
         }
 
-        if (tabs.isEmpty()) tabs.add(new Tab(Component.nullToEmpty("")));
+        if (tabs.isEmpty()) {
+            var tab = new Tab();
+            tabs.add(tab);
+            builder.addTab(Component.nullToEmpty(""), tab);
+        };
         return tabs.toArray(Tab[]::new);
     }
 
@@ -131,10 +130,7 @@ public class ConfigScreen extends Screen {
         if (this.tabNav == null) return;
 
         this.tabNav.arrangeElements(this.width);
-        for (var listWidget : this.listWidgets) {
-            listWidget.setSize(this.width, this.height - TAB_BUTTON_HEIGHT);
-            listWidget.setRowWidth(this.width + LIST_WIDTH_OFFSET);
-        }
+        tabManager.setTabArea(new ScreenRectangle(0, TAB_BUTTON_HEIGHT, this.width, this.height - TAB_BUTTON_HEIGHT));
     }
 
     @Override
@@ -142,12 +138,10 @@ public class ConfigScreen extends Screen {
         // -1 will become 0 after validation
         AyamePaperDoll.CONFIGS.lastConfigTabIdx.setValue(ArrayUtils.indexOf(tabs, tabManager.getCurrentTab()));
 
-        //noinspection DataFlowIssue
         this.minecraft.gui.setScreen(lastScreen);
         AyamePaperDoll.CONFIG_PERSISTENCE.save(AyamePaperDoll.CONFIGS.getOptions());
     }
 
-    @SuppressWarnings("DataFlowIssue")
     @Override
     protected void extractBlurredBackground(final GuiGraphicsExtractor graphics) {
         if (minecraft.level == null || !AyamePaperDoll.CONFIGS.disableConfigScreenBlur.getValue()) {
@@ -156,15 +150,12 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         // only render when the screen is opened in game
-        //noinspection DataFlowIssue
         if (this.minecraft.level != null) {
-            this.previewHud.extractPaperdoll(graphics, this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true));
-            // put behind GUI
-            graphics.pose().translate(0,0);
+            this.previewHud.extractPaperdoll(graphics);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     @Override
@@ -183,7 +174,6 @@ public class ConfigScreen extends Screen {
 
     private ListWidget.ListEntry getPresetsConfigEntry() {
         final int buttonWidth = 70, gap = 10, buttonHeight = 20, labelYOffset = 7;
-        @SuppressWarnings("DataFlowIssue")
         var presetLabel = new StringWidget(Component.translatable("config.%s.option.presets".formatted(AyamePaperDoll.MOD_ID)), this.minecraft.font);
         presetLabel.setTooltip(Tooltip.create(Component.translatable("config.%s.option.presets.desc".formatted(AyamePaperDoll.MOD_ID))));
         var topLeft = new ConfigWidgetRegistry.ConfigButton(buttonWidth, buttonHeight, getPresetText("top_left"), getPresetPressAction(AyamePaperDoll.CONFIGS.topLeft));
@@ -203,19 +193,18 @@ public class ConfigScreen extends Screen {
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 presetLabel.setPosition(getContentX(), getContentY() + labelYOffset);
                 topLeft.setPosition(getContentX() + getContentWidth() - buttonWidth * 4 - gap * 3, getContentY());
                 topRight.setPosition(getContentX() + getContentWidth() - buttonWidth * 3 - gap * 2, getContentY());
                 bottomLeft.setPosition(getContentX() + getContentWidth() - buttonWidth * 2 - gap, getContentY());
                 bottomRight.setPosition(getContentX() + getContentWidth() - buttonWidth, getContentY());
 
-                for (AbstractWidget child : children) child.extractRenderState(graphics, mouseX, mouseY, a);
+                for (AbstractWidget child : children) child.extractRenderState(graphics);
             }
         };
     }
 
-    @SuppressWarnings("DataFlowIssue")
     private ListWidget.ListEntry getVisualConfigEditorLabelEntry() {
         final int buttonWidth = 140, buttonHeight = 20;
 
@@ -231,10 +220,10 @@ public class ConfigScreen extends Screen {
         var children = List.of(visualConfigEditorButton);
         return new ListWidget.ListEntry() {
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+            public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                 visualConfigEditorButton.setPosition((getContentX()+ getContentWidth() - buttonWidth) / 2, getContentY());
 
-                for (AbstractWidget child : children) child.extractRenderState(graphics, mouseX, mouseY, a);
+                for (AbstractWidget child : children) child.extractRenderState(graphics);
             }
 
             @Override
@@ -265,7 +254,6 @@ public class ConfigScreen extends Screen {
             // clear everything and re-init, AVOID MEMORY LEAK
             int tabIdx = ArrayUtils.indexOf(tabs, tabManager.getCurrentTab());
             this.clearWidgets();
-            this.listWidgets.clear();
             this.init();
             this.tabNav.selectTab(tabIdx, false);
         };

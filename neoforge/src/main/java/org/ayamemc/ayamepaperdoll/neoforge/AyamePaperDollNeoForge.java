@@ -65,8 +65,7 @@ public final class AyamePaperDollNeoForge {
 
     private static void renderPaperDoll(RenderGuiEvent.Pre event) {
         final var guiGraphics = event.getGuiGraphics();
-        final var partialTick = event.getPartialTick();
-        EventHandler.renderPaperDoll(guiGraphics, partialTick);
+        EventHandler.renderPaperDoll(guiGraphics);
     }
 
     private static void registerKeyMapping(RegisterKeyMappingsEvent event) {

@@ -41,7 +41,7 @@ public class VisualConfigEditorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         // 十字的水平线，- 1能居中点，大概
         graphics.horizontalLine(0, width, (height / 2) - 1, LINE_COLOR);
         // 十字的垂直线
@@ -55,11 +55,10 @@ public class VisualConfigEditorScreen extends Screen {
         graphics.verticalLine((width - BORDER_MARGIN), -1, height, LINE_COLOR);
         // 右边的线
         graphics.verticalLine(BORDER_MARGIN, -1, height, LINE_COLOR);
-        paperDollRenderer.extractPaperdoll(graphics, a);
+        paperDollRenderer.extractPaperdoll(graphics);
     }
 
 
-    @SuppressWarnings("DataFlowIssue")
     @Override
     public void onClose() {
         // 通过构造新配置屏幕刷新设置中的值
@@ -109,7 +108,7 @@ public class VisualConfigEditorScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
     }
 
 }
