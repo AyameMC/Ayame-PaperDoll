@@ -2,15 +2,16 @@ name: Publish Release Artifacts
 
 on:
   release:
-    types: [ created ]
+    types: [ published ]
 
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
-
 
       - name: Set up JDK
         uses: actions/setup-java@v5
@@ -21,17 +22,54 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Read project properties
+        id: props
+        run: |
+          MOD_VERSION=$(grep '^mod_version=' gradle.properties | cut -d'=' -f2-)
+          MC_VERSION=$(grep '^minecraft_version=' gradle.properties | cut -d'=' -f2-)
+          SHORT_VERSION="${MOD_VERSION%%+*}"
+          echo "mod_version=${MOD_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "short_version=${SHORT_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "minecraft_version=${MC_VERSION}" >> "$GITHUB_OUTPUT"
+
       - name: Build Mod
         run: sh build.sh
-
 
       - name: Upload Release Assets
         uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.event.release.tag_name }}
-          name: ${{ github.event.release.tag_name }} 更新
-          body: 发布 ${{ github.event.release.tag_name }}
           files: |
             result/*
-          generate_notes: true
+
+      - name: Publish Fabric to Modrinth and CurseForge
+        uses: Kir-Antipov/mc-publish@v3.3.2
+        with:
+          modrinth-id: ayame-paperdoll
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: 1133652
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: fabric/build/libs/!(*-@(dev|sources|javadoc)).jar
+          name: Ayame PaperDoll Fabric v${{ steps.props.outputs.short_version }} for mc${{ steps.props.outputs.minecraft_version }}
+          version: ${{ steps.props.outputs.mod_version }}
+          changelog: ${{ github.event.release.body }}
+          loaders: fabric
+          game-versions: ${{ steps.props.outputs.minecraft_version }}
+          dependencies: |
+            fabric-api(required){modrinth:P7dR8mSH}{curseforge:306612}
+            modmenu(optional){modrinth:mOgUt4GM}{curseforge:308702}
+
+      - name: Publish NeoForge to Modrinth and CurseForge
+        uses: Kir-Antipov/mc-publish@v3.3.2
+        with:
+          modrinth-id: ayame-paperdoll
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: 1133652
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          files: neoforge/build/libs/!(*-@(dev|sources|javadoc)).jar
+          name: Ayame PaperDoll NeoForge v${{ steps.props.outputs.short_version }} for mc${{ steps.props.outputs.minecraft_version }}
+          version: ${{ steps.props.outputs.mod_version }}
+          changelog: ${{ github.event.release.body }}
+          loaders: neoforge
+          game-versions: ${{ steps.props.outputs.minecraft_version }}
