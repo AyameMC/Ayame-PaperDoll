@@ -56,7 +56,9 @@ jobs:
           modrinth-files: |
             fabric/build/libs/!(*-@(dev|sources|javadoc)).jar
             fabric/build/libs/*-sources.jar
-          # Temporarily skipped: Fabric 4.4.6+26.4 is already published on CurseForge
+          curseforge-id: 1133652
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          curseforge-files: fabric/build/libs/!(*-@(dev|sources|javadoc)).jar
           name: Ayame PaperDoll Fabric v${{ steps.props.outputs.short_version }} for mc${{ steps.props.outputs.minecraft_version }}
           version: ${{ steps.props.outputs.mod_version }}
           version-type: ${{ inputs.version_type }}
