@@ -48,9 +48,12 @@ jobs:
         with:
           modrinth-id: ayame-paperdoll
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-files: |
+            fabric/build/libs/!(*-@(dev|sources|javadoc)).jar
+            fabric/build/libs/*-sources.jar
           curseforge-id: 1133652
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: fabric/build/libs/!(*-@(dev|sources|javadoc)).jar
+          curseforge-files: fabric/build/libs/!(*-@(dev|sources|javadoc)).jar
           name: Ayame PaperDoll Fabric v${{ steps.props.outputs.short_version }} for mc${{ steps.props.outputs.minecraft_version }}
           version: ${{ steps.props.outputs.mod_version }}
           changelog: ${{ github.event.release.body }}
@@ -65,9 +68,12 @@ jobs:
         with:
           modrinth-id: ayame-paperdoll
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-files: |
+            neoforge/build/libs/!(*-@(dev|sources|javadoc)).jar
+            neoforge/build/libs/*-sources.jar
           curseforge-id: 1133652
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: neoforge/build/libs/!(*-@(dev|sources|javadoc)).jar
+          curseforge-files: neoforge/build/libs/!(*-@(dev|sources|javadoc)).jar
           name: Ayame PaperDoll NeoForge v${{ steps.props.outputs.short_version }} for mc${{ steps.props.outputs.minecraft_version }}
           version: ${{ steps.props.outputs.mod_version }}
           changelog: ${{ github.event.release.body }}
