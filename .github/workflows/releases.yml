@@ -49,7 +49,6 @@ jobs:
         run: sh build.sh
 
       - name: Publish Fabric to Modrinth and CurseForge
-        if: false # Temporarily skipped: only publishing NeoForge 4.4.6.1+26.4.1
         uses: Kir-Antipov/mc-publish@v3.3.2
         with:
           modrinth-id: ayame-paperdoll
