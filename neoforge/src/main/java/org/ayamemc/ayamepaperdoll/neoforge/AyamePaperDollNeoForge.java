@@ -29,7 +29,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHudEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.ayamemc.ayamepaperdoll.AyamePaperDoll;
@@ -63,7 +63,7 @@ public final class AyamePaperDollNeoForge {
         );
     }
 
-    private static void renderPaperDoll(RenderGuiEvent.Pre event) {
+    private static void renderPaperDoll(RenderHudEvent.Pre event) {
         final var guiGraphics = event.getGuiGraphics();
         EventHandler.renderPaperDoll(guiGraphics);
     }
