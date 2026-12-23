@@ -3,6 +3,21 @@ name: Publish Release Artifacts
 on:
   release:
     types: [ created ]
+  workflow_dispatch:
+    inputs:
+      changelog:
+        description: Changelog for Modrinth and CurseForge
+        required: true
+        type: string
+      version_type:
+        description: Version type
+        required: false
+        default: release
+        type: choice
+        options:
+          - release
+          - beta
+          - alpha
 
 jobs:
   build-and-upload:
