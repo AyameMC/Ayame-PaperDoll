@@ -1,14 +1,27 @@
 name: Publish Release Artifacts
 
 on:
-  release:
-    types: [ published ]
+  workflow_dispatch:
+    inputs:
+      changelog:
+        description: Changelog for Modrinth and CurseForge
+        required: true
+        type: string
+      version_type:
+        description: Version type
+        required: false
+        default: release
+        type: choice
+        options:
+          - release
+          - beta
+          - alpha
 
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -35,14 +48,6 @@ jobs:
       - name: Build Mod
         run: sh build.sh
 
-      - name: Upload Release Assets
-        uses: softprops/action-gh-release@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: ${{ github.event.release.tag_name }}
-          files: |
-            result/*
-
       - name: Publish Fabric to Modrinth and CurseForge
         uses: Kir-Antipov/mc-publish@v3.3.2
         with:
@@ -56,7 +61,8 @@ jobs:
           curseforge-files: fabric/build/libs/!(*-@(dev|sources|javadoc)).jar
           name: Ayame PaperDoll Fabric v${{ steps.props.outputs.short_version }} for mc${{ steps.props.outputs.minecraft_version }}
           version: ${{ steps.props.outputs.mod_version }}
-          changelog: ${{ github.event.release.body }}
+          version-type: ${{ inputs.version_type }}
+          changelog: ${{ inputs.changelog }}
           loaders: fabric
           game-versions: ${{ steps.props.outputs.minecraft_version }}
           dependencies: |
@@ -76,6 +82,7 @@ jobs:
           curseforge-files: neoforge/build/libs/!(*-@(dev|sources|javadoc)).jar
           name: Ayame PaperDoll NeoForge v${{ steps.props.outputs.short_version }} for mc${{ steps.props.outputs.minecraft_version }}
           version: ${{ steps.props.outputs.mod_version }}
-          changelog: ${{ github.event.release.body }}
+          version-type: ${{ inputs.version_type }}
+          changelog: ${{ inputs.changelog }}
           loaders: neoforge
           game-versions: ${{ steps.props.outputs.minecraft_version }}
