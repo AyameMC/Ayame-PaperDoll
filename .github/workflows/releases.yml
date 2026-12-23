@@ -64,6 +64,7 @@ jobs:
           version-type: ${{ inputs.version_type }}
           changelog: ${{ inputs.changelog }}
           loaders: fabric
+          environment: client
           game-versions: ${{ steps.props.outputs.minecraft_version }}
           dependencies: |
             fabric-api(required){modrinth:P7dR8mSH}{curseforge:306612}
@@ -85,4 +86,5 @@ jobs:
           version-type: ${{ inputs.version_type }}
           changelog: ${{ inputs.changelog }}
           loaders: neoforge
+          environment: client
           game-versions: ${{ steps.props.outputs.minecraft_version }}
