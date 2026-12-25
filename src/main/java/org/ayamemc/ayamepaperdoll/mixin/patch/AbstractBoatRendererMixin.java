@@ -18,7 +18,7 @@
  *     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-//? if >=1.21.4 && <1.21.10 {
+//? if >=1.21.4 && <1.21.8 {
 /*package org.ayamemc.ayamepaperdoll.mixin.patch;
 
 import com.mojang.blaze3d.vertex.PoseStack;

@@ -20,7 +20,7 @@
 
 package org.ayamemc.ayamepaperdoll.neoforge;
 
-//? if >=1.21.10 {
+//? if >=1.21.8 {
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
@@ -33,11 +33,11 @@ import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-//? if >=26.4.1 {
-/*import net.neoforged.neoforge.client.event.RenderHudEvent;
-*///?} else {
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
-//?}
+//? if >=26.4 {
+import net.neoforged.neoforge.client.event.RenderHudEvent;
+//?} else {
+/*import net.neoforged.neoforge.client.event.RenderGuiEvent;
+*///?}
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.ayamemc.ayamepaperdoll.AyamePaperDoll;
@@ -51,7 +51,7 @@ public final class AyamePaperDollNeoForge {
         AyamePaperDoll.init();
 
         modBus.addListener(AyamePaperDollNeoForge::registerKeyMapping);
-        //? if >=1.21.10 {
+        //? if >=1.21.8 {
         modBus.addListener(AyamePaperDollNeoForge::registerPip);
         //?}
 
@@ -72,7 +72,7 @@ public final class AyamePaperDollNeoForge {
                 () -> new ModRenderer(Minecraft.getInstance().getEntityRenderDispatcher())
         );
     }
-    //?} else if >=1.21.10 {
+    //?} else if >=1.21.8 {
     /*@SubscribeEvent // on the mod event bus
     public static void registerPip(RegisterPictureInPictureRenderersEvent event) {
         event.register(
@@ -82,11 +82,11 @@ public final class AyamePaperDollNeoForge {
     }
     *///?}
 
-    //? if >=26.4.1 {
-    /*private static void renderPaperDoll(RenderHudEvent.Pre event) {
-    *///?} else if >=1.21.4 {
-    private static void renderPaperDoll(RenderGuiEvent.Pre event) {
-    //?} else {
+    //? if >=26.4 {
+    private static void renderPaperDoll(RenderHudEvent.Pre event) {
+    //?} else if >=1.21.4 {
+    /*private static void renderPaperDoll(RenderGuiEvent.Pre event) {
+    *///?} else {
     /*private static void renderPaperDoll(RenderGuiEvent.Post event) {
     *///?}
         final var guiGraphics = event.getGuiGraphics();

@@ -26,7 +26,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.GuiPipeline;
 //?} else if >=26.3 {
 /*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-*///?} else if >=1.21.10 {
+*///?} else if >=1.21.8 {
 /*import com.mojang.blaze3d.pipeline.RenderPipeline;
 *///?} else if >=1.21.4 {
 /*import net.minecraft.client.renderer.RenderType;
@@ -89,7 +89,7 @@ public abstract class AbstractButtonMixin {
             original.call(instance, pipeline, location, x, y, width, height, color);
         }
     }
-    *///?} else if >=1.21.10 {
+    *///?} else if >=1.21.8 {
     /*@WrapOperation(method = "renderWidget", at = {
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V")
     })

@@ -19,5 +19,6 @@ By default, it renders a player model in the top-left corner of the screen and p
 ### Credits & License
 - Forked from [Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer) by LucunJi (LGPL-3.0).
 - Absorbed rendering & vehicle bug fixes, the split-pane searchable configuration UI with numeric slider inputs, the visual editor viewfinder, and Bedrock-style auto-hide when idle from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by Kartonek (`Kartonekk`) under LGPL-3.0.
-- Thanks to `LightgraycaAT` and all other contributors listed in `fabric.mod.json` and `neoforge.mods.toml`.
+- Integrated optional Entity Model Features (EMF) animation compatibility adapted from [Ayame-Paperdoll-EMF-compat](https://github.com/LightgraycaAT/Ayame-Paperdoll-EMF-compat) by `LightgraycaAT` (CC0-1.0), along with multi-version fixes from `LightgraycaAT`.
+- Thanks to all other contributors listed in `fabric.mod.json` and `neoforge.mods.toml`.
 - Licensed under the **GNU Lesser General Public License v3.0 or later** ([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)).

@@ -28,7 +28,7 @@ import net.minecraft.util.LightCoordsUtil;
 /*import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 *///?}
-//? if >=1.21.10 {
+//? if >=1.21.8 {
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.*;
 //?} else {
@@ -54,6 +54,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import org.ayamemc.ayamepaperdoll.compat.EmfCompat;
 import org.ayamemc.ayamepaperdoll.config.Configs;
 import org.ayamemc.ayamepaperdoll.config.Configs.RotationMode;
 import org.ayamemc.ayamepaperdoll.hud.DataBackup.DataBackupEntry;
@@ -68,7 +69,7 @@ import java.util.Locale;
 import static org.ayamemc.ayamepaperdoll.AyamePaperDoll.CONFIGS;
 
 public class PaperDollRenderer {
-    //? if <1.21.10 {
+    //? if <1.21.8 {
     /*private static final ThreadLocal<Integer> NAME_TAG_SUPPRESSION_DEPTH = ThreadLocal.withInitial(() -> 0);
     *///?}
     private static final List<DataBackupEntry<LivingEntity, ?>> LIVINGENTITY_BACKUP_ENTRIES = ImmutableList.of(
@@ -117,7 +118,7 @@ public class PaperDollRenderer {
         return instance;
     }
 
-    //? if <1.21.10 {
+    //? if <1.21.8 {
     /*public static boolean shouldSuppressPaperDollNameTag() {
         return NAME_TAG_SUPPRESSION_DEPTH.get() > 0;
     }
@@ -203,10 +204,13 @@ public class PaperDollRenderer {
         float bodyYawShift = transformEntity(targetEntity, partialTicks, forceStanding);
 
         DataBackup<Entity> vehicleYawBackup = null;
-        //? if >=1.21.10 {
+        //? if >=1.21.8 {
         EntityRenderState vehicleRenderState = null;
         Vector3f vehicleOffset = null;
         DataBackup<LivingEntity> vehicleBackup = null;
+        //? if <1.21.10 {
+        /*int vehicleLightCoords = LightTexture.FULL_BRIGHT;
+        *///?}
         if (CONFIGS.renderVehicle.getValue() && poseOffsetMethod != Configs.PoseOffsetMethod.FORCE_STANDING && targetEntity.isPassenger()) {
             var vehicle = targetEntity.getVehicle();
             if (vehicle != null && !isVehicleBlacklisted(vehicle)) {
@@ -226,6 +230,9 @@ public class PaperDollRenderer {
                 }
 
                 vehicleRenderState = extractRenderState(vehicle, partialTicks, false);
+                //? if <1.21.10 {
+                /*vehicleLightCoords = getLight(vehicle, partialTicks);
+                *///?}
                 vehicleOffset = vehicle.getPosition(partialTicks).subtract(targetEntity.getPosition(partialTicks))
                         .yRot((float) Math.toRadians(yawLerped+180)).toVector3f();// undo the rotation
             }
@@ -238,7 +245,13 @@ public class PaperDollRenderer {
                 targetRenderState,
                 new Vector3f(0, (float) getPoseOffsetY(targetEntity, partialTicks, poseOffsetMethod), 0),
                 vehicleRenderState,
+                //? if <1.21.10 {
+                /*vehicleOffset,
+                getLight(targetEntity, partialTicks),
+                vehicleLightCoords
+                *///?} else {
                 vehicleOffset
+                //?}
         );
         //?} else {
         /*boolean mirrored = CONFIGS.mirrored.getValue();
@@ -251,6 +264,8 @@ public class PaperDollRenderer {
         DataBackup<LivingEntity> vehicleBackup = null;
         // #32: flush any pending HUD batch (e.g. ImmediatelyFast) before switching cull face
         graphics.flush();
+        boolean emfInGui = EmfCompat.isInGui();
+        EmfCompat.setInGui(false);
         if (mirrored) GL11.glCullFace(GL11C.GL_FRONT);
         entityRenderDispatcher.setRenderHitBoxes(false);
         entityRenderDispatcher.setRenderShadow(false);
@@ -295,6 +310,7 @@ public class PaperDollRenderer {
                     partialTicks, graphics, bufferSource);
         } finally {
             endPaperDollNameTagSuppression();
+            EmfCompat.setInGui(emfInGui);
             if (mirrored) GL11.glCullFace(GL11C.GL_BACK);
             entityRenderDispatcher.setRenderShadow(true);
             entityRenderDispatcher.setRenderHitBoxes(renderHitbox);
@@ -397,13 +413,17 @@ public class PaperDollRenderer {
         return bodyYawShift;
     }
 
-    //? if >=1.21.10 {
+    //? if >=1.21.8 {
     //? if >=26.1 {
     private void extractPaperdoll(GuiGraphicsExtractor graphics, EntityRenderState target, Vector3f offset,
                                   @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2) {
-    //?} else {
+    //?} else if >=1.21.10 {
     /*private void extractPaperdoll(GuiGraphics graphics, EntityRenderState target, Vector3f offset,
                                   @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2) {
+    *///?} else {
+    /*private void extractPaperdoll(GuiGraphics graphics, EntityRenderState target, Vector3f offset,
+                                  @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2,
+                                  int lightCoords, int vehicleLightCoords) {
     *///?}
         var scaledWidth = minecraft.getWindow().getGuiScaledWidth();
         var scaledHeight = minecraft.getWindow().getGuiScaledHeight();
@@ -447,7 +467,13 @@ public class PaperDollRenderer {
                 scaledHeight,
                 (float) size,
                 (float) Math.toRadians(lightDegree),
+                //? if <1.21.10 {
+                /*CONFIGS.mirrored.getValue(),
+                lightCoords,
+                vehicleLightCoords
+                *///?} else {
                 CONFIGS.mirrored.getValue()
+                //?}
         );
         //? if >=26.1 {
         graphics.guiRenderState.addPicturesInPictureState(renderState);
@@ -460,9 +486,11 @@ public class PaperDollRenderer {
         EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
         EntityRenderer<? super Entity, ?> entityRenderer = entityRenderDispatcher.getRenderer(targetEntity);
         EntityRenderState state = entityRenderer.createRenderState(targetEntity, partialTicks);
+        //? if >=1.21.10 {
         state.lightCoords = getLight(targetEntity, partialTicks);
         state.shadowPieces.clear();
         state.outlineColor = 0;
+        //?}
 
         // disable fire effect and text rendered on entity (including Tweakeroo FreeCam nameTag)
         state.nameTag = null;
@@ -470,8 +498,9 @@ public class PaperDollRenderer {
         state.scoreText = null;
         state.displayFireAnimation = false;
         sanitizeRenderState(state, forceStanding);
-        //?} else if =1.21.10 {
-        /*state.hitboxesRenderState = null;
+        //?} else if <1.21.11 {
+        /*state.displayFireAnimation = false;
+        state.hitboxesRenderState = null;
         *///?}
 
         return state;
@@ -548,7 +577,7 @@ public class PaperDollRenderer {
         return false;
     }
 
-    //? if >=1.21.4 && <1.21.10 {
+    //? if >=1.21.4 && <1.21.8 {
     /*public interface LockedPaperDoll {
     }
 
@@ -556,7 +585,7 @@ public class PaperDollRenderer {
     }
     *///?}
 
-    //? if >=1.21.4 && <1.21.10 {
+    //? if >=1.21.4 && <1.21.8 {
     /*private static void applyLegacyModelViewMatrix() {
     }
 

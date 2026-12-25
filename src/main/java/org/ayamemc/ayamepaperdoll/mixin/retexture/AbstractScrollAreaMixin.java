@@ -26,7 +26,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.GuiPipeline;
 //?} else if >=26.3 {
 /*import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-*///?} else if >=1.21.10 {
+*///?} else if >=1.21.8 {
 /*import com.mojang.blaze3d.pipeline.RenderPipeline;
 *///?} else {
 /*import net.minecraft.client.renderer.RenderType;
@@ -63,7 +63,7 @@ public abstract class AbstractScrollAreaMixin {
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
     })
     public void drawTransparentTextFieldTexture(GuiGraphicsExtractor instance, RenderPipeline pipeline, Identifier location, int x, int y, int width, int height, Operation<Void> original) {
-    *///?} else if >=1.21.10 {
+    *///?} else if >=1.21.8 {
     /*@WrapOperation(method = "renderScrollbar", at = {
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
     })

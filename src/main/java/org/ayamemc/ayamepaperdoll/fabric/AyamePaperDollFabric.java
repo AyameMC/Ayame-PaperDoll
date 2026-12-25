@@ -28,7 +28,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegis
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import org.ayamemc.ayamepaperdoll.hud.ModRenderer;
-//?} else if >=1.21.10 {
+//?} else if >=1.21.8 {
 /*import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -63,7 +63,7 @@ public class AyamePaperDollFabric implements ClientModInitializer {
                 EventHandler.keyPressed()
         );
 
-        //? if >=1.21.10 {
+        //? if >=1.21.8 {
         HudElementRegistry.attachElementAfter(
                 VanillaHudElements.MISC_OVERLAYS,
                 AyamePaperDoll.path("ayame_paperdoll_renderer_layer_after_misc_overlays"),
@@ -88,7 +88,7 @@ public class AyamePaperDollFabric implements ClientModInitializer {
         /*PictureInPictureRendererRegistry.register(context -> new ModRenderer(
                 context.bufferSource(), context.minecraft().getEntityRenderDispatcher()
         ));
-        *///?} else if >=1.21.10 {
+        *///?} else if >=1.21.8 {
         /*SpecialGuiElementRegistry.register(context -> new ModRenderer(
                 context.vertexConsumers(), context.client().getEntityRenderDispatcher()
         ));

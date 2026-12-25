@@ -683,7 +683,7 @@ public class ConfigScreen extends Screen {
         *///?} else {
         /*previewHud.extractPaperdoll(canvas.graphics(), this.minecraft.getTimer().getGameTimeDeltaPartialTick(true));
         *///?}
-        //? if <1.21.10 {
+        //? if <1.21.8 {
         /*canvas.graphics().pose().translate(0, 0, 200);
         *///?}
     }

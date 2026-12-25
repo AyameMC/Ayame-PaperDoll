@@ -48,6 +48,10 @@ public record ModRenderState(
         float scale,
         float lightDegree,
         boolean mirror,
+        //? if <1.21.10 {
+        /*int lightCoords,
+        int vehicleLightCoords,
+        *///?}
         @Nullable ScreenRectangle scissorArea,
         @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
@@ -65,7 +69,13 @@ public record ModRenderState(
             int height,
             float scale,
             float lightDegree,
+            //? if <1.21.10 {
+            /*boolean mirror,
+            int lightCoords,
+            int vehicleLightCoords
+            *///?} else {
             boolean mirror
+            //?}
     ) {
         this(
                 renderState,
@@ -79,6 +89,10 @@ public record ModRenderState(
                 scale,
                 lightDegree,
                 mirror,
+                //? if <1.21.10 {
+                /*lightCoords,
+                vehicleLightCoords,
+                *///?}
                 null,
                 PictureInPictureRenderState.getBounds(0, 0, width, height, null)
         );

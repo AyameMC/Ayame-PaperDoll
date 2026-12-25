@@ -56,7 +56,7 @@ sourceSets {
     main {
         java {
             exclude("org/ayamemc/ayamepaperdoll/fabric/**")
-            if (stonecutter.eval(mcVersion, "<1.21.10")) {
+            if (stonecutter.eval(mcVersion, "<1.21.8")) {
                 exclude("org/ayamemc/ayamepaperdoll/hud/ModRenderState.java")
                 exclude("org/ayamemc/ayamepaperdoll/hud/ModRenderer.java")
             }
@@ -83,7 +83,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 val clientMixins = buildList {
     when {
-        stonecutter.eval(mcVersion, ">=1.21.10") -> {
+        stonecutter.eval(mcVersion, ">=1.21.8") -> {
         }
         stonecutter.eval(mcVersion, ">=1.21.4") -> {
             add("patch.AbstractBoatRendererMixin")

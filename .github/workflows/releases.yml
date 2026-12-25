@@ -55,6 +55,14 @@ jobs:
             loader: neoforge
             mc: "1.21.5"
             game_versions: "1.21.5"
+          - target: 1.21.8-fabric
+            loader: fabric
+            mc: "1.21.8"
+            game_versions: "1.21.8"
+          - target: 1.21.8-neoforge
+            loader: neoforge
+            mc: "1.21.8"
+            game_versions: "1.21.8"
           - target: 1.21.10-fabric
             loader: fabric
             mc: "1.21.10"
@@ -74,11 +82,20 @@ jobs:
           - target: 26.1-fabric
             loader: fabric
             mc: "26.1"
-            game_versions: "26.1"
+            game_versions: |
+              26.1
+              26.1.1
+              26.1.2
           - target: 26.1-neoforge
             loader: neoforge
             mc: "26.1"
-            game_versions: "26.1"
+            game_versions: |
+              26.1
+              26.1.1
+          - target: 26.1.2-neoforge
+            loader: neoforge
+            mc: "26.1.2"
+            game_versions: "26.1.2"
           - target: 26.2-fabric
             loader: fabric
             mc: "26.2"
