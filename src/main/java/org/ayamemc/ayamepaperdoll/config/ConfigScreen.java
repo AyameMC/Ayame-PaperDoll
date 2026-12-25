@@ -306,6 +306,9 @@ public class ConfigScreen extends Screen {
         all.add(toggle(CONFIGS.swingHands));
         all.add(toggle(CONFIGS.renderVehicle)
                 .when(() -> CONFIGS.poseOffsetMethod.getValue() != Configs.PoseOffsetMethod.FORCE_STANDING, "standing"));
+        all.add(textField(CONFIGS.vehicleBlacklist, 1024)
+                .when(() -> CONFIGS.renderVehicle.getValue()
+                        && CONFIGS.poseOffsetMethod.getValue() != Configs.PoseOffsetMethod.FORCE_STANDING, "render_vehicle"));
 
         all.add(section("when_to_show"));
         all.add(toggle(CONFIGS.visibleDuringActivity));
@@ -435,9 +438,13 @@ public class ConfigScreen extends Screen {
     }
 
     private Row textField(SimpleOption<String> option) {
+        return textField(option, 64);
+    }
+
+    private Row textField(SimpleOption<String> option, int maxLength) {
         Row row = row(option, "");
         TextBox box = new TextBox(controlX(), 0, controlWidth(), 20);
-        box.setMaxLength(64);
+        box.setMaxLength(maxLength);
         box.setValue(option.getValue());
         box.setResponder(option::setValue);
         row.add(box, 0);

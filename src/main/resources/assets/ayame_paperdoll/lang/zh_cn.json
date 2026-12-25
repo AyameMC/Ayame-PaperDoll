@@ -122,6 +122,9 @@
   "config.ayame_paperdoll.screen.why.locked": "仅当旋转模式为锁定时生效。",
   "config.ayame_paperdoll.screen.why.manual": "仅当姿态修正方法为手动时生效。",
   "config.ayame_paperdoll.screen.why.world_light": "需要开启使用世界光。",
+  "config.ayame_paperdoll.option.vehicle_blacklist": "坐骑黑名单",
+  "config.ayame_paperdoll.option.vehicle_blacklist.desc": "以逗号分隔的实体 ID 列表，匹配到的坐骑将不渲染（支持末尾 '*' 通配符，例如 create:*）。",
   "config.ayame_paperdoll.screen.why.standing": "姿态修正方法为强制站立时无效。",
+  "config.ayame_paperdoll.screen.why.render_vehicle": "需要开启渲染坐骑（且姿态修正方法不为强制站立）。",
   "config.ayame_paperdoll.screen.why.auto_hide": "需要开启闲置时隐藏。"
 }

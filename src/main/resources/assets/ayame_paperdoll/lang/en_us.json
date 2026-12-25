@@ -122,6 +122,9 @@
   "config.ayame_paperdoll.screen.why.locked": "Only when Rotation Mode is Lock.",
   "config.ayame_paperdoll.screen.why.manual": "Only when Posture Offset Method is Manual.",
   "config.ayame_paperdoll.screen.why.world_light": "Needs Use World Light.",
+  "config.ayame_paperdoll.option.vehicle_blacklist": "Vehicle Blacklist",
+  "config.ayame_paperdoll.option.vehicle_blacklist.desc": "Comma-separated vehicle entity IDs to skip rendering (supports trailing '*' wildcard, e.g. create:*).",
   "config.ayame_paperdoll.screen.why.standing": "Does nothing while Posture Offset Method is Force Standing.",
+  "config.ayame_paperdoll.screen.why.render_vehicle": "Needs Render Vehicle (and Posture Offset Method not Force Standing).",
   "config.ayame_paperdoll.screen.why.auto_hide": "Needs Hide When Idle."
 }
