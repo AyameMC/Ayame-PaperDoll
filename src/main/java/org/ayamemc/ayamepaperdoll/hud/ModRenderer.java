@@ -1,6 +1,6 @@
 /*
  *     Highly configurable PaperDoll mod. Forked from Extra Player Renderer.
- *     Copyright (C) 2024-2025  LucunJi(Original author), HappyRespawnanchor
+ *     Copyright (C) 2024-2026  LucunJi(Original author), HappyRespawnanchor, Kartonek
  *
  *     This file is part of Ayame PaperDoll.
  *
@@ -23,47 +23,44 @@ package org.ayamemc.ayamepaperdoll.hud;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-//? if >=26.1 {
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix4fStack;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+//? if >=26.1 {
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import org.joml.Matrix4fStack;
 //?} else {
-/*import com.mojang.blaze3d.ProjectionType;
+/*import net.minecraft.client.gui.render.state.BlitRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
-import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import org.ayamemc.ayamepaperdoll.AyamePaperDoll;
-import static org.ayamemc.ayamepaperdoll.AyamePaperDoll.CONFIGS;
 *///?}
 //? if >=26.3 {
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.FilterMode;
-//?} else if >=26.1 {
+//?} else if >=1.21.11 {
 /*import com.mojang.blaze3d.textures.FilterMode;
 *///?}
-import net.minecraft.client.Minecraft;
 //? if >=26.4 {
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.RenderPassLayouts;
-//?} else if >=26.1 {
+//?} else {
 /*import net.minecraft.client.renderer.RenderPipelines;
 *///?}
-import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 //? if >=26.2 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 //?} else {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 *///?}
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 //? if =26.3 {
 /*import java.util.Optional;
 import java.util.OptionalDouble;
@@ -74,13 +71,7 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
     //? if >=26.2 {
     private final SubmitNodeStorage submitNodeStorage = new SubmitNodeStorage();
     //?}
-    //? if >=26.1 {
     private int width, height, guiScale;
-    //?} else {
-    /*private final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer(
-            "PIP - " + this.getClass().getSimpleName(), -1000.0F, 1000.0F, true
-    );
-    *///?}
 
     //? if >=26.2 {
     public ModRenderer(EntityRenderDispatcher entityRenderDispatcher) {
@@ -120,7 +111,7 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         rotatePose(poseStack, renderState.rotation());
         this.entityRenderDispatcher.submit(renderState.renderState(), camerarenderstate, vector3f.x, vector3f.y, vector3f.z, poseStack, submitNodeCollector);
     }
-    //?} else if >=26.1 {
+    //?} else {
     /*protected void renderToTexture(ModRenderState renderState, PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
         Quaternionf quaternionf = renderState.overrideCameraAngle();
@@ -140,22 +131,6 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         }
         Vector3f vector3f = renderState.translation();
         poseStack.mulPose(renderState.rotation());
-        this.entityRenderDispatcher.submit(renderState.renderState(), camerarenderstate, vector3f.x, vector3f.y, vector3f.z, poseStack, featurerenderdispatcher.getSubmitNodeStorage());
-        featurerenderdispatcher.renderAllFeatures();
-    }
-    *///?} else {
-    /*protected void renderToTexture(ModRenderState renderState, PoseStack poseStack) {
-        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
-        Vector3f vector3f = renderState.translation();
-        poseStack.mulPose(renderState.rotation());
-        Quaternionf quaternionf = renderState.overrideCameraAngle();
-        FeatureRenderDispatcher featurerenderdispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
-        CameraRenderState camerarenderstate = new CameraRenderState();
-
-        if (quaternionf != null) {
-            camerarenderstate.orientation = quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI);
-        }
-
         this.entityRenderDispatcher.submit(renderState.renderState(), camerarenderstate, vector3f.x, vector3f.y, vector3f.z, poseStack, featurerenderdispatcher.getSubmitNodeStorage());
         featurerenderdispatcher.renderAllFeatures();
     }
@@ -199,22 +174,29 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         posestack.translate(offsetX, renderState.offsetY(), 0.0F);
         float f = renderState.scale();
         posestack.scale(f, f, -f);
-        this.renderToTexture(renderState, posestack, this.submitNodeStorage);
 
+        // #36/#38: disable Improved Transparency (OIT) before choosing render types in renderToTexture
         GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
         boolean temp = gameRenderer.useUiLightmap;
+        boolean improvedTransparency = gameRenderer.gameRenderState().optionsRenderState.improvedTransparency;
         gameRenderer.useUiLightmap = false;
+        gameRenderer.gameRenderState().optionsRenderState.improvedTransparency = false;
 
-        try (
-            FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(this.submitNodeStorage);
-            RenderPass renderPass = createPipRenderPass();
-        ) {
-            RenderSystem.bindDefaultUniforms(renderPass);
-            FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
+        try {
+            this.renderToTexture(renderState, posestack, this.submitNodeStorage);
+
+            try (
+                FeatureRenderDispatcher.PreparedFrame frame = featureRenderDispatcher.prepareFrame(this.submitNodeStorage);
+                RenderPass renderPass = createPipRenderPass();
+            ) {
+                RenderSystem.bindDefaultUniforms(renderPass);
+                FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
+            }
+        } finally {
+            gameRenderer.useUiLightmap = temp;
+            gameRenderer.gameRenderState().optionsRenderState.improvedTransparency = improvedTransparency;
+            modelViewStack.popMatrix();
         }
-
-        gameRenderer.useUiLightmap = temp;
-        modelViewStack.popMatrix();
         blitTexture(renderState, guiRenderState);
     }
     //?} else if =26.2 {
@@ -244,15 +226,18 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         posestack.translate(offsetX, renderState.offsetY(), 0.0F);
         float f = renderState.scale();
         posestack.scale(f, f, -f);
-        this.renderToTexture(renderState, posestack, this.submitNodeStorage);
-        featureRenderDispatcher.renderAllFeatures(this.submitNodeStorage);
-        RenderSystem.outputColorTextureOverride = null;
-        RenderSystem.outputDepthTextureOverride = null;
-        gameRenderer.useUiLightmap = cachedUseUiLightmap;
-        modelViewStack.popMatrix();
+        try {
+            this.renderToTexture(renderState, posestack, this.submitNodeStorage);
+            featureRenderDispatcher.renderAllFeatures(this.submitNodeStorage);
+        } finally {
+            RenderSystem.outputColorTextureOverride = null;
+            RenderSystem.outputDepthTextureOverride = null;
+            gameRenderer.useUiLightmap = cachedUseUiLightmap;
+            modelViewStack.popMatrix();
+        }
         blitTexture(renderState, guiRenderState);
     }
-    *///?} else if >=26.1 {
+    *///?} else {
     /*public void prepare(ModRenderState renderState, GuiRenderState guiRenderState, int guiScale) {
         int width = renderState.x1() - renderState.x0();
         int height = renderState.y1() - renderState.y0();
@@ -264,9 +249,11 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         }
         this.prepareTexturesAndProjection(needsAResize, width * guiScale, height * guiScale);
 
+        //? if >=26.1 {
         GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
         boolean cachedUseUiLightmap = gameRenderer.useUiLightmap;
         gameRenderer.useUiLightmap = false;
+        //?}
         RenderSystem.outputColorTextureOverride = this.textureView;
         RenderSystem.outputDepthTextureOverride = this.depthTextureView;
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
@@ -279,30 +266,18 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         posestack.translate(offsetX, renderState.offsetY(), 0.0F);
         float f = renderState.scale();
         posestack.scale(f, f, -f);
-        this.renderToTexture(renderState, posestack);
-        this.bufferSource.endBatch();
-        RenderSystem.outputColorTextureOverride = null;
-        RenderSystem.outputDepthTextureOverride = null;
-        gameRenderer.useUiLightmap = cachedUseUiLightmap;
-        modelViewStack.popMatrix();
+        try {
+            this.renderToTexture(renderState, posestack);
+            this.bufferSource.endBatch();
+        } finally {
+            RenderSystem.outputColorTextureOverride = null;
+            RenderSystem.outputDepthTextureOverride = null;
+            //? if >=26.1 {
+            gameRenderer.useUiLightmap = cachedUseUiLightmap;
+            //?}
+            modelViewStack.popMatrix();
+        }
         blitTexture(renderState, guiRenderState);
-    }
-    *///?} else {
-    /*public void prepare(ModRenderState renderState, GuiRenderState guiRenderState, int guiScale) {
-        AyamePaperDoll.renderingMirroredPaperDoll = CONFIGS.mirrored.getValue();
-        RenderSystem.setProjectionMatrix(
-                this.projectionMatrixBuffer.getBuffer(Minecraft.getInstance().getWindow().getGuiScaledWidth(),
-                        Minecraft.getInstance().getWindow().getGuiScaledHeight()),
-                ProjectionType.ORTHOGRAPHIC);
-
-        PoseStack posestack = renderState.boat() ? new PaperDollRenderer.PaperDollPoseStack() : new PoseStack();
-        posestack.translate(renderState.x0(), renderState.y0(), 0.0F);
-        posestack.scale(CONFIGS.mirrored.getValue() ? -1.0f : 1.0f, 1.0f, -1.0f);
-        float f = renderState.scale();
-        posestack.scale(f, f, f);
-        this.renderToTexture(renderState, posestack);
-        this.bufferSource.endBatch();
-        AyamePaperDoll.renderingMirroredPaperDoll = false;
     }
     *///?}
 
@@ -320,7 +295,6 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
     }
     *///?}
 
-    //? if >=26.1 {
     @Override
     protected void blitTexture(final ModRenderState renderState, final GuiRenderState guiRenderState) {
         float u0, u1;
@@ -331,26 +305,32 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
             u0 = 0.0f;
             u1 = 1.0f;
         }
-        guiRenderState.addBlitToCurrentLayer(
-                new BlitRenderState(
-                        getBlitPipeline(),
-                        TextureSetup.singleTexture(this.textureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
-                        renderState.pose(),
-                        renderState.x0(),
-                        renderState.y0(),
-                        renderState.x1(),
-                        renderState.y1(),
-                        u0,
-                        u1,
-                        1.0F,
-                        0.0F,
-                        -1,
-                        renderState.scissorArea(),
-                        null
-                )
+        BlitRenderState blit = new BlitRenderState(
+                getBlitPipeline(),
+                //? if >=1.21.11 {
+                TextureSetup.singleTexture(this.textureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
+                //?} else {
+                /*TextureSetup.singleTexture(this.textureView),
+                *///?}
+                renderState.pose(),
+                renderState.x0(),
+                renderState.y0(),
+                renderState.x1(),
+                renderState.y1(),
+                u0,
+                u1,
+                1.0F,
+                0.0F,
+                -1,
+                renderState.scissorArea(),
+                null
         );
+        //? if >=26.1 {
+        guiRenderState.addBlitToCurrentLayer(blit);
+        //?} else {
+        /*guiRenderState.submitBlitToCurrentLayer(blit);
+        *///?}
     }
-    //?}
 
     //? if >=26.4 {
     private static GuiPipeline getBlitPipeline() {
@@ -360,7 +340,7 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
     /*private static com.mojang.renderpearl.api.pipeline.RenderPipeline getBlitPipeline() {
         return RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA;
     }
-    *///?} else if >=26.1 {
+    *///?} else {
     /*private static com.mojang.blaze3d.pipeline.RenderPipeline getBlitPipeline() {
         return RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA;
     }

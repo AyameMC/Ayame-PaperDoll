@@ -1,6 +1,6 @@
 /*
  *     Highly configurable PaperDoll mod. Forked from Extra Player Renderer.
- *     Copyright (C) 2024-2025  LucunJi(Original author), HappyRespawnanchor
+ *     Copyright (C) 2024-2026  LucunJi(Original author), HappyRespawnanchor, Kartonek
  *
  *     This file is part of Ayame PaperDoll.
  *
@@ -64,7 +64,8 @@ public class EventHandler {
                         !(gui.screen() instanceof ConfigScreen) &&
                         !(gui.screen() instanceof VisualConfigEditorScreen) &&
                         (!(CONFIGS.visibleDuringActivity.getValue()) ||
-                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose)))
+                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose))) &&
+                        (!CONFIGS.autoHide.getValue() || recentlyActive())
         ) {
         //?} else if >=1.21.11 {
         /*if (
@@ -74,7 +75,8 @@ public class EventHandler {
                         !(minecraft.screen instanceof ConfigScreen) &&
                         !(minecraft.screen instanceof VisualConfigEditorScreen) &&
                         (!(CONFIGS.visibleDuringActivity.getValue()) ||
-                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose)))
+                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose))) &&
+                        (!CONFIGS.autoHide.getValue() || recentlyActive())
         ) {
         *///?} else if >=1.21.10 {
         /*if (
@@ -84,7 +86,8 @@ public class EventHandler {
                         !(minecraft.screen instanceof ConfigScreen) &&
                         !(minecraft.screen instanceof VisualConfigEditorScreen) &&
                         (!(CONFIGS.visibleDuringActivity.getValue()) ||
-                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose)))
+                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose))) &&
+                        (!CONFIGS.autoHide.getValue() || recentlyActive())
         ) {
         *///?} else {
         /*if (
@@ -94,7 +97,8 @@ public class EventHandler {
                         !(minecraft.screen instanceof ConfigScreen) &&
                         !(minecraft.screen instanceof VisualConfigEditorScreen) &&
                         (!(CONFIGS.visibleDuringActivity.getValue()) ||
-                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose)))
+                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose))) &&
+                        (!CONFIGS.autoHide.getValue() || recentlyActive())
         ) {
         *///?}
             //? if >=26.4 {
@@ -137,9 +141,42 @@ public class EventHandler {
     }
 
 
+    // Bedrock-style auto hide: when the player last moved or acted, in milliseconds
+    private static long lastActionTime = 0;
+    private static double lastX, lastY, lastZ;
+
+    public static boolean recentlyActive() {
+        return System.currentTimeMillis() - lastActionTime < CONFIGS.autoHideDelay.getValue() * 1000;
+    }
+
+    private static void trackActivity() {
+        final Player player = minecraft.player;
+        if (player == null) return;
+        double dx = player.getX() - lastX, dy = player.getY() - lastY, dz = player.getZ() - lastZ;
+        boolean moved = dx * dx + dy * dy + dz * dz > 1.0E-4;
+        lastX = player.getX();
+        lastY = player.getY();
+        lastZ = player.getZ();
+        boolean acting = moved ||
+                minecraft.options.keyAttack.isDown() ||
+                minecraft.options.keyUse.isDown() ||
+                player.isUsingItem() ||
+                player.hurtTime > 0 ||
+                player.isShiftKeyDown() ||
+                player.isSprinting() ||
+                player.isFallFlying() ||
+                player.isSwimming() ||
+                player.getAbilities().flying ||
+                !player.onGround() ||
+                ((EntityMixinInterface) player).ayame_paperdoll$isSitting();
+        if (acting) lastActionTime = System.currentTimeMillis();
+    }
+
     public static void keyPressed() {
+        trackActivity();
         while (AyamePaperDoll.SHOW_PAPERDOLL_KEY.consumeClick()) {
             CONFIGS.displayPaperDoll.setValue(!CONFIGS.displayPaperDoll.getValue());
+            lastActionTime = System.currentTimeMillis();
         }
         while (AyamePaperDoll.OPEN_CONFIG_GUI.consumeClick()) {
             //? if >=26.2 {

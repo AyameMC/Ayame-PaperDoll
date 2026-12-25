@@ -1,6 +1,6 @@
 /*
  *     Highly configurable PaperDoll mod. Forked from Extra Player Renderer.
- *     Copyright (C) 2024-2025  LucunJi(Original author), HappyRespawnanchor
+ *     Copyright (C) 2024-2026  LucunJi(Original author), HappyRespawnanchor, Kartonek
  *
  *     This file is part of Ayame PaperDoll.
  *
@@ -31,7 +31,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-//? if >=26.1 {
 public record ModRenderState(
         EntityRenderState renderState,
         Vector3f translation,
@@ -85,46 +84,3 @@ public record ModRenderState(
         );
     }
 }
-//?} else {
-/*public record ModRenderState(
-        EntityRenderState renderState,
-        Vector3f translation,
-        Quaternionf rotation,
-        @Nullable Quaternionf overrideCameraAngle,
-        int x0,
-        int y0,
-        int x1,
-        int y1,
-        float scale,
-        boolean boat,
-        @Nullable ScreenRectangle scissorArea,
-        @Nullable ScreenRectangle bounds
-) implements PictureInPictureRenderState {
-    public ModRenderState(
-            EntityRenderState renderState,
-            Vector3f translation,
-            Quaternionf rotation,
-            @Nullable Quaternionf overrideCameraAngle,
-            int x,
-            int y,
-            float scale,
-            boolean boat,
-            @Nullable ScreenRectangle scissorArea
-    ) {
-        this(
-                renderState,
-                translation,
-                rotation,
-                overrideCameraAngle,
-                x,
-                y,
-                x,
-                y,
-                scale,
-                boat,
-                scissorArea,
-                PictureInPictureRenderState.getBounds(x, y, x, y, scissorArea)
-        );
-    }
-}
-*///?}

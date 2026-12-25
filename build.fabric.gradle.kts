@@ -84,13 +84,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 val clientMixins = buildList {
     when {
-        stonecutter.eval(mcVersion, ">=26.1") -> {
-            add("hud.GuiGraphicsExtractorMixin")
-        }
         stonecutter.eval(mcVersion, ">=1.21.10") -> {
-            add("hud.GuiGraphicsMixin")
-            add("patch.AbstractBoatRendererMixin")
-            add("patch.BufferSourceMixin")
         }
         stonecutter.eval(mcVersion, ">=1.21.4") -> {
             add("patch.AbstractBoatRendererMixin")

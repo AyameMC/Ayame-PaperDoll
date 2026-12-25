@@ -38,9 +38,6 @@ public final class AyamePaperDoll {
     public static final String MOD_ID = "ayame_paperdoll";
     public static final String MOD_NAME = "Ayame PaperDoll";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
-    //? if >=1.21.10 && <26.1 {
-    /*public static boolean renderingMirroredPaperDoll = false;
-    *///?}
     //? if >=1.21.10 {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(path("keys"));
     //?}

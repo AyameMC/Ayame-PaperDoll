@@ -15,3 +15,9 @@ By default, it renders a player model in the top-left corner of the screen and p
 ![Config Screen](https://cdn.modrinth.com/data/cached_images/c3e90083ab02fc63bda0da3bab7b851f8308382e.png)
 ### Visual Configuration Editor:
 ![Visual Configuration Editor](https://cdn.modrinth.com/data/cached_images/0bda8a26fc0822669f736d4caa0fee140354bdb2.png)
+
+### Credits & License
+- Forked from [Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer) by LucunJi (LGPL-3.0).
+- Absorbed rendering & vehicle bug fixes, the split-pane searchable configuration UI with numeric slider inputs, the visual editor viewfinder, and Bedrock-style auto-hide when idle from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by Kartonek (`Kartonekk`) under LGPL-3.0.
+- Thanks to `LightgraycaAT` and all other contributors listed in `fabric.mod.json` and `neoforge.mods.toml`.
+- Licensed under the **GNU Lesser General Public License v3.0 or later** ([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)).

@@ -1,6 +1,6 @@
 /*
  *     Highly configurable PaperDoll mod. Forked from Extra Player Renderer.
- *     Copyright (C) 2024-2025  LucunJi(Original author), HappyRespawnanchor
+ *     Copyright (C) 2024-2026  LucunJi(Original author), HappyRespawnanchor, Kartonek
  *
  *     This file is part of Ayame PaperDoll.
  *
@@ -24,14 +24,9 @@ import com.google.common.collect.ImmutableList;
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.LightCoordsUtil;
-import org.ayamemc.ayamepaperdoll.mixininterface.GuiGraphicsExtractorInterface;
 //?} else {
-/*import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+/*import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
-*///?}
-//? if >=1.21.10 && <26.1 {
-/*import org.ayamemc.ayamepaperdoll.mixininterface.GuiGraphicsInterface;
 *///?}
 //? if >=1.21.10 {
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -39,16 +34,13 @@ import net.minecraft.client.renderer.entity.state.*;
 //?} else {
 /*import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.vehicle.Boat;
 import org.joml.Matrix4fStack;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
-*///?}
-//? if =1.21.11 {
-/*import net.minecraft.world.entity.vehicle.boat.Boat;
-*///?} else if <1.21.11 {
-/*import net.minecraft.world.entity.vehicle.Boat;
 *///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -106,6 +98,11 @@ public class PaperDollRenderer {
             new DataBackupEntry<>(LivingEntity::getRemainingFireTicks, LivingEntity::setRemainingFireTicks),
             new DataBackupEntry<>(e -> e.getSharedFlag(0), (e, flag) -> e.setSharedFlag(0, flag)) // on fire
             *///?}
+    );
+    // Non-living vehicles (brooms, seats, ...) only need their yaw kept in line with the locked body (#13/#28)
+    private static final List<DataBackupEntry<Entity, ?>> VEHICLE_YAW_BACKUP_ENTRIES = ImmutableList.of(
+            new DataBackupEntry<>(Entity::getYRot, Entity::setYRot),
+            new DataBackupEntry<>(e -> e.yRotO, (e, yaw) -> e.yRotO = yaw)
     );
     private static final PaperDollRenderer instance = new PaperDollRenderer();
     private final Minecraft minecraft = Minecraft.getInstance();
@@ -200,9 +197,10 @@ public class PaperDollRenderer {
 
         boolean forceStanding = poseOffsetMethod == Configs.PoseOffsetMethod.FORCE_STANDING;
 
-        transformEntity(targetEntity, partialTicks, forceStanding);
+        float bodyYawShift = transformEntity(targetEntity, partialTicks, forceStanding);
 
-        //? if >=26.1 {
+        DataBackup<Entity> vehicleYawBackup = null;
+        //? if >=1.21.10 {
         EntityRenderState vehicleRenderState = null;
         Vector3f vehicleOffset = null;
         DataBackup<LivingEntity> vehicleBackup = null;
@@ -218,6 +216,11 @@ public class PaperDollRenderer {
                 vehicleBackup = new DataBackup<>(livingVehicle, LIVINGENTITY_BACKUP_ENTRIES);
                 vehicleBackup.save();
                 transformEntity(livingVehicle, partialTicks, false);
+            } else if (shouldLockRotationYaw()) {
+                vehicleYawBackup = new DataBackup<>(vehicle, VEHICLE_YAW_BACKUP_ENTRIES);
+                vehicleYawBackup.save();
+                vehicle.setYRot(vehicle.getYRot() + bodyYawShift);
+                vehicle.yRotO += bodyYawShift;
             }
 
             vehicleRenderState = extractRenderState(vehicle, partialTicks, false);
@@ -234,42 +237,7 @@ public class PaperDollRenderer {
                 vehicleRenderState,
                 vehicleOffset
         );
-        //?} else if >=1.21.10 {
-        /*int scaledWidth = minecraft.getWindow().getGuiScaledWidth();
-        int scaledHeight = minecraft.getWindow().getGuiScaledHeight();
-        DataBackup<LivingEntity> vehicleBackup = null;
-        if (CONFIGS.renderVehicle.getValue() && poseOffsetMethod != Configs.PoseOffsetMethod.FORCE_STANDING && targetEntity.isPassenger()) {
-            var vehicle = targetEntity.getVehicle();
-            assert vehicle != null;
-
-            var yawLerped = vehicle.getViewYRot(partialTicks);
-
-            if (vehicle instanceof LivingEntity livingVehicle) {
-                vehicleBackup = new DataBackup<>(livingVehicle, LIVINGENTITY_BACKUP_ENTRIES);
-                vehicleBackup.save();
-                transformEntity(livingVehicle, partialTicks, false);
-            }
-
-            performRendering(vehicle,
-                    CONFIGS.offsetX.getValue() * scaledWidth,
-                    CONFIGS.offsetY.getValue() * scaledHeight,
-                    CONFIGS.size.getValue() * scaledHeight,
-                    true,
-                    vehicle.getPosition(partialTicks).subtract(targetEntity.getPosition(partialTicks))
-                            .yRot((float) Math.toRadians(yawLerped + 180)).toVector3f(),
-                    CONFIGS.lightDegree.getValue(),
-                    partialTicks, graphics);
-        }
-
-        performRendering(targetEntity,
-                CONFIGS.offsetX.getValue() * scaledWidth,
-                CONFIGS.offsetY.getValue() * scaledHeight,
-                CONFIGS.size.getValue() * scaledHeight,
-                false,
-                new Vector3f(0, (float) getPoseOffsetY(targetEntity, partialTicks, poseOffsetMethod), 0),
-                CONFIGS.lightDegree.getValue(),
-                partialTicks, graphics);
-        *///?} else {
+        //?} else {
         /*boolean mirrored = CONFIGS.mirrored.getValue();
         EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
@@ -294,6 +262,11 @@ public class PaperDollRenderer {
                     vehicleBackup = new DataBackup<>(livingVehicle, LIVINGENTITY_BACKUP_ENTRIES);
                     vehicleBackup.save();
                     transformEntity(livingVehicle, partialTicks, false);
+                } else if (shouldLockRotationYaw()) {
+                    vehicleYawBackup = new DataBackup<>(vehicle, VEHICLE_YAW_BACKUP_ENTRIES);
+                    vehicleYawBackup.save();
+                    vehicle.setYRot(vehicle.getYRot() + bodyYawShift);
+                    vehicle.yRotO += bodyYawShift;
                 }
 
                 performRenderingLegacy(vehicle,
@@ -326,6 +299,7 @@ public class PaperDollRenderer {
         *///?}
 
         if (vehicleBackup != null) vehicleBackup.restore();
+        if (vehicleYawBackup != null) vehicleYawBackup.restore();
 
         backup.restore();
     }
@@ -360,7 +334,7 @@ public class PaperDollRenderer {
         return 0;
     }
 
-    private void transformEntity(LivingEntity targetEntity, float partialTicks, boolean forceStanding) {
+    private float transformEntity(LivingEntity targetEntity, float partialTicks, boolean forceStanding) {
         // synchronize values to remove glitch
         if (!targetEntity.isSwimming() && !targetEntity.isFallFlying() && !targetEntity.isVisuallyCrawling()) {
             targetEntity.setPose(targetEntity.isCrouching() ? Pose.CROUCHING : Pose.STANDING);
@@ -400,6 +374,7 @@ public class PaperDollRenderer {
         if (rotationMode == RotationMode.LOCK) {
             targetEntity.yBodyRot = targetEntity.yBodyRotO = 180 - bodyClamp;
         }
+        final float bodyYawShift = rotationMode == RotationMode.LOCK ? Mth.wrapDegrees(180 - bodyClamp - bodyLerp) : 0;
 
         // 头部俯视角度
         targetEntity.setXRot(targetEntity.xRotO = pitchClamp);
@@ -414,11 +389,17 @@ public class PaperDollRenderer {
         targetEntity.setRemainingFireTicks(0);
         targetEntity.setSharedFlag(0, false);
         *///?}
+        return bodyYawShift;
     }
 
+    //? if >=1.21.10 {
     //? if >=26.1 {
     private void extractPaperdoll(GuiGraphicsExtractor graphics, EntityRenderState target, Vector3f offset,
                                   @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2) {
+    //?} else {
+    /*private void extractPaperdoll(GuiGraphics graphics, EntityRenderState target, Vector3f offset,
+                                  @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2) {
+    *///?}
         var scaledWidth = minecraft.getWindow().getGuiScaledWidth();
         var scaledHeight = minecraft.getWindow().getGuiScaledHeight();
 
@@ -447,24 +428,27 @@ public class PaperDollRenderer {
         }
 
         // different renderState, offset, pose; same rotation, pos, size
-        ((GuiGraphicsExtractorInterface) graphics).ayame_paperDoll$addPicturesInPictureState(
-                new ModRenderState(
-                        target,
-                        offset,
-                        pose1,
-                        vehicle,
-                        offset2,
-                        pose,
-                        new Quaternionf(configRot).conjugate(),
-                        (int) posX,
-                        (int) posY,
-                        scaledWidth,
-                        scaledHeight,
-                        (float) size,
-                        (float) Math.toRadians(lightDegree),
-                        CONFIGS.mirrored.getValue()
-                )
+        ModRenderState renderState = new ModRenderState(
+                target,
+                offset,
+                pose1,
+                vehicle,
+                offset2,
+                pose,
+                new Quaternionf(configRot).conjugate(),
+                (int) posX,
+                (int) posY,
+                scaledWidth,
+                scaledHeight,
+                (float) size,
+                (float) Math.toRadians(lightDegree),
+                CONFIGS.mirrored.getValue()
         );
+        //? if >=26.1 {
+        graphics.guiRenderState.addPicturesInPictureState(renderState);
+        //?} else {
+        /*graphics.guiRenderState.submitPicturesInPictureState(renderState);
+        *///?}
     }
 
     private EntityRenderState extractRenderState(Entity targetEntity, float partialTicks, boolean forceStanding) {
@@ -475,51 +459,19 @@ public class PaperDollRenderer {
         state.shadowPieces.clear();
         state.outlineColor = 0;
 
-        // disable fire effect and text rendered on entity
-        state.scoreText = null;
+        // disable fire effect and text rendered on entity (including Tweakeroo FreeCam nameTag)
         state.nameTag = null;
+        //? if >=26.1 {
+        state.scoreText = null;
         state.displayFireAnimation = false;
         sanitizeRenderState(state, forceStanding);
+        //?} else if =1.21.10 {
+        /*state.hitboxesRenderState = null;
+        *///?}
 
         return state;
     }
-    //?} else if >=1.21.10 {
-    /*private void performRendering(Entity targetEntity, double posX, double posY, double size, boolean boat,
-                                  Vector3f offset, double lightDegree, float partialTicks, GuiGraphics guiGraphics) {
-        EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
-        EntityRenderer<? super Entity, ?> entityRenderer = entityRenderDispatcher.getRenderer(targetEntity);
-
-        EntityRenderState state = entityRenderer.createRenderState(targetEntity, partialTicks);
-        state.lightCoords = getLight(targetEntity, partialTicks);
-        clearExtraRenderState(state);
-        state.shadowPieces.clear();
-        state.outlineColor = 0;
-        // 启用Tweakeroo FreeCam功能时候不显示自己的 nameTag
-        state.nameTag = null;
-
-        Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI).rotateY((float) Math.PI);
-        Quaternionf configRot = new Quaternionf().rotateXYZ(
-                (float) Math.toRadians(CONFIGS.rotationX.getValue()),
-                (float) Math.toRadians(CONFIGS.rotationY.getValue()),
-                (float) Math.toRadians(CONFIGS.rotationZ.getValue()));
-
-        pose.mul(configRot).rotateY((float) Math.toRadians(lightDegree + 180));
-
-        if (targetEntity instanceof Boat) {
-            pose.rotateY((float) Math.toRadians(180));
-        }
-        ((GuiGraphicsInterface) guiGraphics).submitModeRenderState(
-                state,
-                offset,
-                pose,
-                new Quaternionf(configRot).conjugate(),
-                (int) posX,
-                (int) posY,
-                (float) size,
-                boat
-        );
-    }
-    *///?} else {
+    //?} else {
     /*@SuppressWarnings("deprecation")
     private void performRenderingLegacy(Entity targetEntity, double posX, double posY, double size, boolean mirror,
                                         Vector3f offset, double lightDegree, float partialTicks, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource) {
@@ -560,7 +512,7 @@ public class PaperDollRenderer {
     }
     *///?}
 
-    //? if >=1.21.4 && <26.1 {
+    //? if >=1.21.4 && <1.21.10 {
     /*public interface LockedPaperDoll {
     }
 
@@ -599,6 +551,10 @@ public class PaperDollRenderer {
 
     //? if >=26.3 {
     private static void sanitizeRenderState(EntityRenderState state, boolean forceStanding) {
+        if (state instanceof BoatRenderState boatState) {
+            boatState.isUnderWater = true;
+        }
+
         if (state instanceof LivingEntityRenderState livingState) {
             if (!CONFIGS.hurtFlash.getValue()) livingState.hasRedOverlay = false;
         }
@@ -618,15 +574,6 @@ public class PaperDollRenderer {
     }
     //?} else if >=26.1 {
     /*private static void sanitizeRenderState(EntityRenderState state, boolean forceStanding) {
-    }
-    *///?}
-
-    //? if =1.21.10 {
-    /*private static void clearExtraRenderState(EntityRenderState state) {
-        state.hitboxesRenderState = null;
-    }
-    *///?} else if =1.21.11 {
-    /*private static void clearExtraRenderState(EntityRenderState state) {
     }
     *///?}
 }
