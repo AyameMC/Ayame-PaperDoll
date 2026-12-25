@@ -18,17 +18,13 @@
 #     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
 #
 
-chmod +x gradlew
-# ./gradlew runDatagen &      # 将命令放入后台运行
-# pid=$!              # 获取该命令的PID
-# sleep 60
-# kill -9 $pid       # 60s后强制kill
+set -e
 
-./gradlew build
-mkdir result
-cp -r fabric/build/libs/* result
-cp -r neoforge/build/libs/* result
-cp -r common/build/libs/* result
+chmod +x gradlew
+rm -rf build/libs result
+./gradlew chiseledBuild --console=plain
+mkdir -p result
+cp build/libs/*.jar result/
 cd result
 echo "Unstable Nightly Development Build, DO NOT Use for Normal Play!" > " A_Unstable Nightly Development Build，DO NOT Use for Normal Play！.txt"
 echo "不稳定每夜开发构建，切勿用于正常游玩！" > " A不稳定每夜开发构建，切勿用于正常游玩！.txt"

@@ -20,15 +20,42 @@
 
 pluginManagement {
     repositories {
-        maven { url = uri("https://maven.fabricmc.net/") }
-        maven { url = uri("https://maven.architectury.dev/") }
-        maven { url = uri("https://files.minecraftforge.net/maven/") }
+        maven("https://maven.fabricmc.net/") { name = "Fabric" }
+        maven("https://maven.neoforged.net/releases/") { name = "NeoForged" }
+        maven("https://maven.kikugie.dev/releases/") { name = "KikuGie Releases" }
+        maven("https://maven.kikugie.dev/snapshots/") { name = "KikuGie Snapshots" }
         gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    id("dev.kikugie.stonecutter") version "0.10.1"
+    id("dev.kikugie.loom-back-compat") version "0.4.4"
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+stonecutter {
+    create(rootProject) {
+        fun match(project: String, vararg loaders: String, version: String = project) {
+            for (loader in loaders) {
+                version("$project-$loader", version).buildscript("build.$loader.gradle.kts")
+            }
+        }
+
+        match("1.21.1", "fabric", "neoforge")
+        match("1.21.4", "fabric", "neoforge")
+        match("1.21.5", "fabric", "neoforge")
+        match("1.21.10", "fabric", "neoforge")
+        match("1.21.11", "fabric", "neoforge")
+        match("26.1", "fabric", "neoforge")
+        match("26.2", "fabric", "neoforge")
+        match("26.3", "fabric", "neoforge")
+        match("26.4", "fabric", "neoforge")
+        match("26.4.1", "neoforge")
+
+        vcsVersion = "26.4-fabric"
     }
 }
 
 rootProject.name = "Ayame-PaperDoll"
-
-include("common")
-include("fabric")
-include("neoforge")

@@ -19,3 +19,7 @@ build/*
 !/.idea/copyright/
 /*/.architectury-transformer/
 /common/run/
+/versions/*/build/
+/versions/*/.gradle/
+/versions/*/run/
+/result/

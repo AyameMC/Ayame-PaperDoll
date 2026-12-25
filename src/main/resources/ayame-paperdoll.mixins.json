@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "org.ayamemc.ayamepaperdoll.mixin",
+  "compatibilityLevel": "${java_compatibility_level}",
+  "minVersion": "0.8",
+  "client": [
+    ${client_mixins}
+  ],
+  "mixins": [
+    "patch.EntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
