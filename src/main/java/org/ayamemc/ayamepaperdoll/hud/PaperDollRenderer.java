@@ -54,7 +54,6 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
-import org.ayamemc.ayamepaperdoll.compat.EmfCompat;
 import org.ayamemc.ayamepaperdoll.config.Configs;
 import org.ayamemc.ayamepaperdoll.config.Configs.RotationMode;
 import org.ayamemc.ayamepaperdoll.hud.DataBackup.DataBackupEntry;
@@ -303,8 +302,6 @@ public class PaperDollRenderer {
         DataBackup<LivingEntity> vehicleBackup = null;
         // #32: flush any pending HUD batch (e.g. ImmediatelyFast) before switching cull face
         graphics.flush();
-        boolean emfInGui = EmfCompat.isInGui();
-        EmfCompat.setInGui(false);
         if (mirrored) GL11.glCullFace(GL11C.GL_FRONT);
         entityRenderDispatcher.setRenderHitBoxes(false);
         entityRenderDispatcher.setRenderShadow(false);
@@ -349,7 +346,6 @@ public class PaperDollRenderer {
                     partialTicks, graphics, bufferSource);
         } finally {
             endPaperDollNameTagSuppression();
-            EmfCompat.setInGui(emfInGui);
             if (mirrored) GL11.glCullFace(GL11C.GL_BACK);
             entityRenderDispatcher.setRenderShadow(true);
             entityRenderDispatcher.setRenderHitBoxes(renderHitbox);

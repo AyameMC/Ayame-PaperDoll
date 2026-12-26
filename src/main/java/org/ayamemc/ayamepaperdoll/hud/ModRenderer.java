@@ -29,7 +29,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import org.ayamemc.ayamepaperdoll.compat.EmfCompat;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
@@ -210,10 +209,8 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
         boolean temp = gameRenderer.useUiLightmap;
         boolean improvedTransparency = gameRenderer.gameRenderState().optionsRenderState.improvedTransparency;
-        boolean emfInGui = EmfCompat.isInGui();
         gameRenderer.useUiLightmap = false;
         gameRenderer.gameRenderState().optionsRenderState.improvedTransparency = false;
-        EmfCompat.setInGui(false);
 
         try {
             this.renderToTexture(renderState, posestack, this.submitNodeStorage);
@@ -226,7 +223,6 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
                 FeatureRenderDispatcher.renderAllFeatures(renderPass, frame);
             }
         } finally {
-            EmfCompat.setInGui(emfInGui);
             gameRenderer.useUiLightmap = temp;
             gameRenderer.gameRenderState().optionsRenderState.improvedTransparency = improvedTransparency;
             modelViewStack.popMatrix();
@@ -247,9 +243,7 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
 
         GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
         boolean cachedUseUiLightmap = gameRenderer.useUiLightmap;
-        boolean emfInGui = EmfCompat.isInGui();
         gameRenderer.useUiLightmap = false;
-        EmfCompat.setInGui(false);
         RenderSystem.outputColorTextureOverride = this.textureView;
         RenderSystem.outputDepthTextureOverride = this.depthTextureView;
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
@@ -266,7 +260,6 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
             this.renderToTexture(renderState, posestack, this.submitNodeStorage);
             featureRenderDispatcher.renderAllFeatures(this.submitNodeStorage);
         } finally {
-            EmfCompat.setInGui(emfInGui);
             RenderSystem.outputColorTextureOverride = null;
             RenderSystem.outputDepthTextureOverride = null;
             gameRenderer.useUiLightmap = cachedUseUiLightmap;
@@ -291,8 +284,6 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
         boolean cachedUseUiLightmap = gameRenderer.useUiLightmap;
         gameRenderer.useUiLightmap = false;
         //?}
-        boolean emfInGui = EmfCompat.isInGui();
-        EmfCompat.setInGui(false);
         RenderSystem.outputColorTextureOverride = this.textureView;
         RenderSystem.outputDepthTextureOverride = this.depthTextureView;
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
@@ -309,7 +300,6 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
             this.renderToTexture(renderState, posestack);
             this.bufferSource.endBatch();
         } finally {
-            EmfCompat.setInGui(emfInGui);
             RenderSystem.outputColorTextureOverride = null;
             RenderSystem.outputDepthTextureOverride = null;
             //? if >=26.1 {
