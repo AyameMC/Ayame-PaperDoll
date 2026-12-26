@@ -121,11 +121,9 @@ jobs:
           - target: 26.4-neoforge
             loader: neoforge
             mc: "26.4"
-            game_versions: "26.4"
-          - target: 26.4.1-neoforge
-            loader: neoforge
-            mc: "26.4.1"
-            game_versions: "26.4.1"
+            game_versions: |
+              26.4
+              26.4.1
 
     steps:
       - name: Check target filter

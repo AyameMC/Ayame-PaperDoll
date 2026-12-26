@@ -53,21 +53,6 @@ dependencies {
     modImplementation("com.terraformersmc:modmenu:${stonecutter.properties["modmenu_version"]}")
 }
 
-sourceSets {
-    main {
-        java {
-            exclude("org/ayamemc/ayamepaperdoll/neoforge/**")
-            if (stonecutter.eval(mcVersion, "<1.21.8")) {
-                exclude("org/ayamemc/ayamepaperdoll/hud/ModRenderState.java")
-                exclude("org/ayamemc/ayamepaperdoll/hud/ModRenderer.java")
-            }
-            if (stonecutter.eval(mcVersion, "<1.21.4")) {
-                exclude("org/ayamemc/ayamepaperdoll/mixin/retexture/AbstractScrollAreaMixin.java")
-            }
-        }
-    }
-}
-
 java {
     sourceCompatibility = requiredJava
     targetCompatibility = requiredJava

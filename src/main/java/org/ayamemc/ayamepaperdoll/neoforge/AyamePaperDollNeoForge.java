@@ -18,7 +18,8 @@
  *     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.ayamemc.ayamepaperdoll.neoforge;
+//? if neoforge {
+/*package org.ayamemc.ayamepaperdoll.neoforge;
 
 //? if >=1.21.8 {
 import net.minecraft.client.Minecraft;
@@ -36,8 +37,8 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 //? if >=26.4 {
 import net.neoforged.neoforge.client.event.RenderHudEvent;
 //?} else {
-/*import net.neoforged.neoforge.client.event.RenderGuiEvent;
-*///?}
+/^import net.neoforged.neoforge.client.event.RenderGuiEvent;
+^///?}
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import org.ayamemc.ayamepaperdoll.AyamePaperDoll;
@@ -73,28 +74,28 @@ public final class AyamePaperDollNeoForge {
         );
     }
     //?} else if >=1.21.8 {
-    /*@SubscribeEvent // on the mod event bus
+    /^@SubscribeEvent // on the mod event bus
     public static void registerPip(RegisterPictureInPictureRenderersEvent event) {
         event.register(
                 ModRenderState.class,
                 (ctx) -> new ModRenderer(ctx, Minecraft.getInstance().getEntityRenderDispatcher())
         );
     }
-    *///?}
+    ^///?}
 
     //? if >=26.4 {
     private static void renderPaperDoll(RenderHudEvent.Pre event) {
     //?} else if >=1.21.4 {
-    /*private static void renderPaperDoll(RenderGuiEvent.Pre event) {
-    *///?} else {
-    /*private static void renderPaperDoll(RenderGuiEvent.Post event) {
-    *///?}
+    /^private static void renderPaperDoll(RenderGuiEvent.Pre event) {
+    ^///?} else {
+    /^private static void renderPaperDoll(RenderGuiEvent.Post event) {
+    ^///?}
         final var guiGraphics = event.getGuiGraphics();
         //? if >=26.4 {
         EventHandler.renderPaperDoll(guiGraphics);
         //?} else {
-        /*EventHandler.renderPaperDoll(guiGraphics, event.getPartialTick());
-        *///?}
+        /^EventHandler.renderPaperDoll(guiGraphics, event.getPartialTick());
+        ^///?}
     }
 
     private static void registerKeyMapping(RegisterKeyMappingsEvent event) {
@@ -106,3 +107,4 @@ public final class AyamePaperDollNeoForge {
         EventHandler.keyPressed();
     }
 }
+*///?}

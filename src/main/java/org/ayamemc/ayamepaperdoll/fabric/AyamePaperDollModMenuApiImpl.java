@@ -18,6 +18,7 @@
  *     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//? if fabric {
 package org.ayamemc.ayamepaperdoll.fabric;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
@@ -31,3 +32,4 @@ public class AyamePaperDollModMenuApiImpl implements ModMenuApi {
         return lastScreen -> new ConfigScreen(lastScreen, AyamePaperDoll.CONFIGS.getOptions());
     }
 }
+//?}

@@ -18,6 +18,7 @@
  *     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//? if >=1.21.8 {
 package org.ayamemc.ayamepaperdoll.hud;
 
 import com.mojang.blaze3d.platform.Lighting;
@@ -385,3 +386,4 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
     }
     *///?}
 }
+//?}

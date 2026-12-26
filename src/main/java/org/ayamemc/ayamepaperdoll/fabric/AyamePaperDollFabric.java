@@ -18,6 +18,7 @@
  *     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//? if fabric {
 package org.ayamemc.ayamepaperdoll.fabric;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -95,3 +96,4 @@ public class AyamePaperDollFabric implements ClientModInitializer {
         *///?}
     }
 }
+//?}

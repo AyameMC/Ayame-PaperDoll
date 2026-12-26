@@ -18,6 +18,7 @@
  *     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//? if >=1.21.4 {
 package org.ayamemc.ayamepaperdoll.mixin.retexture;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -81,3 +82,4 @@ public abstract class AbstractScrollAreaMixin {
         }
     }
 }
+//?}

@@ -18,6 +18,7 @@
  *     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+//? if >=1.21.8 {
 package org.ayamemc.ayamepaperdoll.hud;
 
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -98,3 +99,4 @@ public record ModRenderState(
         );
     }
 }
+//?}
