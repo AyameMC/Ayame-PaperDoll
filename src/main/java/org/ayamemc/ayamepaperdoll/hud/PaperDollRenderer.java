@@ -164,9 +164,47 @@ public class PaperDollRenderer {
         return Math.clamp(ticks * ticks / 100f, 0f, 1f);
     }
 
+    private int smoothTargetEntityId = Integer.MIN_VALUE;
+    private float smoothReferenceYaw;
+    private long smoothLastTimeNanos;
+
     public static boolean shouldLockRotationYaw() {
-        final RotationMode rotationUnlock = CONFIGS.rotationMode.getValue();
-        return (rotationUnlock == RotationMode.LOCK);
+        return CONFIGS.rotationMode.getValue() != RotationMode.UNLOCK;
+    }
+
+    private void updateSmoothReferenceYaw(LivingEntity targetEntity, float partialTicks) {
+        final float bodyLerp = Mth.lerp(partialTicks, targetEntity.yBodyRotO, targetEntity.yBodyRot);
+        final long now = System.nanoTime();
+        if (CONFIGS.rotationMode.getValue() != RotationMode.SMOOTH_LOCK
+                || targetEntity.getId() != smoothTargetEntityId
+                || smoothLastTimeNanos == 0L) {
+            smoothTargetEntityId = targetEntity.getId();
+            smoothReferenceYaw = bodyLerp;
+            smoothLastTimeNanos = now;
+            return;
+        }
+
+        double dt = (now - smoothLastTimeNanos) * 1.0E-9;
+        smoothLastTimeNanos = now;
+        if (dt > 0.5) {
+            smoothReferenceYaw = bodyLerp;
+            return;
+        }
+        if (dt <= 0.0) return;
+
+        float diff = Mth.wrapDegrees(bodyLerp - smoothReferenceYaw);
+        // Pull reference along if lag exceeds 90 deg so rapid 180 deg spins glide back immediately
+        if (diff > 90.0F) {
+            smoothReferenceYaw = Mth.wrapDegrees(bodyLerp - 90.0F);
+            diff = 90.0F;
+        } else if (diff < -90.0F) {
+            smoothReferenceYaw = Mth.wrapDegrees(bodyLerp + 90.0F);
+            diff = -90.0F;
+        }
+
+        double speed = CONFIGS.smoothLockSpeed.getValue();
+        float alpha = (float) (1.0 - Math.exp(-speed * dt));
+        smoothReferenceYaw = Mth.wrapDegrees(smoothReferenceYaw + diff * alpha);
     }
 
     /**
@@ -201,6 +239,7 @@ public class PaperDollRenderer {
 
         boolean forceStanding = poseOffsetMethod == Configs.PoseOffsetMethod.FORCE_STANDING;
 
+        updateSmoothReferenceYaw(targetEntity, partialTicks);
         float bodyYawShift = transformEntity(targetEntity, partialTicks, forceStanding);
 
         DataBackup<Entity> vehicleYawBackup = null;
@@ -374,28 +413,36 @@ public class PaperDollRenderer {
             targetEntity.fallFlyTicks = 0;
         }
 
-        // #30: clamp head/body yaw using relative head-to-body offset so rotation works regardless of compass facing
         final float headLerp = Mth.lerp(partialTicks, targetEntity.yHeadRotO, targetEntity.yHeadRot);
         final float bodyLerp = Mth.lerp(partialTicks, targetEntity.yBodyRotO, targetEntity.yBodyRot);
         final double headYaw = CONFIGS.headYaw.getValue(), headYawRange = CONFIGS.headYawRange.getValue();
         final double bodyYaw = CONFIGS.bodyYaw.getValue(), bodyYawRange = CONFIGS.bodyYawRange.getValue();
         final double pitch = CONFIGS.pitch.getValue(), pitchRange = CONFIGS.pitchRange.getValue();
         final float diff = Mth.wrapDegrees(headLerp - bodyLerp);
-        final float headDelta = (float) Math.clamp(diff, -headYawRange, headYawRange);
-        final float headClamp = (float) (headYaw + headDelta);
-        final float bodyClamp = (float) (bodyYaw + Math.clamp(headDelta - diff, -bodyYawRange, bodyYawRange));
         final float pitchClamp = (float) (Math.clamp(Mth.lerp(partialTicks, targetEntity.xRotO, targetEntity.getXRot()), -pitchRange, pitchRange) + pitch);
         final RotationMode rotationMode = CONFIGS.rotationMode.getValue();
 
-        // 头部锁定
+        final float bodyYawShift;
         if (rotationMode == RotationMode.LOCK) {
+            // #30: clamp head/body yaw using relative head-to-body offset so rotation works regardless of compass facing
+            final float headDelta = (float) Math.clamp(diff, -headYawRange, headYawRange);
+            final float headClamp = (float) (headYaw + headDelta);
+            final float bodyClamp = (float) (bodyYaw + Math.clamp(headDelta - diff, -bodyYawRange, bodyYawRange));
             targetEntity.yHeadRot = targetEntity.yHeadRotO = 180 - headClamp;
-        }
-        // 身体锁定
-        if (rotationMode == RotationMode.LOCK) {
             targetEntity.yBodyRot = targetEntity.yBodyRotO = 180 - bodyClamp;
+            bodyYawShift = Mth.wrapDegrees(180 - bodyClamp - bodyLerp);
+        } else if (rotationMode == RotationMode.SMOOTH_LOCK) {
+            // Smoothly follow turning relative to virtual referenceYaw, easing back to face forward
+            final float bodyDelta = Math.clamp(Mth.wrapDegrees(bodyLerp - smoothReferenceYaw), -90.0F, 90.0F);
+            final float headDelta = Math.clamp(bodyDelta + diff, -120.0F, 120.0F);
+            final float headClamp = (float) (headYaw + headDelta);
+            final float bodyClamp = (float) (bodyYaw + bodyDelta);
+            targetEntity.yHeadRot = targetEntity.yHeadRotO = 180 - headClamp;
+            targetEntity.yBodyRot = targetEntity.yBodyRotO = 180 - bodyClamp;
+            bodyYawShift = Mth.wrapDegrees(180 - bodyClamp - bodyLerp);
+        } else {
+            bodyYawShift = 0;
         }
-        final float bodyYawShift = rotationMode == RotationMode.LOCK ? Mth.wrapDegrees(180 - bodyClamp - bodyLerp) : 0;
 
         // 头部俯视角度
         targetEntity.setXRot(targetEntity.xRotO = pitchClamp);
@@ -447,8 +494,11 @@ public class PaperDollRenderer {
         }
         if (vehicle instanceof BoatRenderState boat) {
             pose.rotateY((float) Math.toRadians(180));
-            if (PaperDollRenderer.shouldLockRotationYaw()) {
+            RotationMode mode = CONFIGS.rotationMode.getValue();
+            if (mode == RotationMode.LOCK) {
                 boat.yRot = 0;
+            } else if (mode == RotationMode.SMOOTH_LOCK) {
+                boat.yRot = Mth.wrapDegrees(boat.yRot - 180.0F);
             }
         }
 
@@ -608,7 +658,12 @@ public class PaperDollRenderer {
 
     @SuppressWarnings("deprecation")
     private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource) {
-        final float rotationYaw = CONFIGS.rotationMode.getValue() == RotationMode.UNLOCK ? targetEntity.getYRot() : 0.0F;
+        RotationMode mode = CONFIGS.rotationMode.getValue();
+        final float rotationYaw = mode == RotationMode.UNLOCK
+                ? targetEntity.getYRot()
+                : mode == RotationMode.SMOOTH_LOCK
+                ? Mth.wrapDegrees(targetEntity.getYRot() - 180.0F)
+                : 0.0F;
         RenderSystem.runAsFancy(() -> {
             dispatcher.render(targetEntity, offset.x, offset.y, offset.z, rotationYaw, partialTicks, poseStack, bufferSource, getLight(targetEntity, partialTicks));
             bufferSource.endBatch();

@@ -262,6 +262,8 @@ public class ConfigScreen extends Screen {
 
     private void buildRows() {
         BooleanSupplier locked = () -> CONFIGS.rotationMode.getValue() == Configs.RotationMode.LOCK;
+        BooleanSupplier smoothLocked = () -> CONFIGS.rotationMode.getValue() == Configs.RotationMode.SMOOTH_LOCK;
+        BooleanSupplier notUnlocked = () -> CONFIGS.rotationMode.getValue() != Configs.RotationMode.UNLOCK;
         BooleanSupplier manual = () -> CONFIGS.poseOffsetMethod.getValue() == Configs.PoseOffsetMethod.MANUAL;
 
         List<Row> all = new ArrayList<>();
@@ -285,10 +287,11 @@ public class ConfigScreen extends Screen {
         all.add(section("head_and_body"));
         all.add(decimal(CONFIGS.pitch, 0.5, ConfigScreen::degrees));
         all.add(decimal(CONFIGS.pitchRange, 0.5, ConfigScreen::degrees));
-        all.add(decimal(CONFIGS.headYaw, 0.5, ConfigScreen::degrees).when(locked, "locked"));
+        all.add(decimal(CONFIGS.headYaw, 0.5, ConfigScreen::degrees).when(notUnlocked, "not_unlocked"));
         all.add(decimal(CONFIGS.headYawRange, 0.5, ConfigScreen::degrees).when(locked, "locked"));
-        all.add(decimal(CONFIGS.bodyYaw, 0.5, ConfigScreen::degrees).when(locked, "locked"));
+        all.add(decimal(CONFIGS.bodyYaw, 0.5, ConfigScreen::degrees).when(notUnlocked, "not_unlocked"));
         all.add(decimal(CONFIGS.bodyYawRange, 0.5, ConfigScreen::degrees).when(locked, "locked"));
+        all.add(decimal(CONFIGS.smoothLockSpeed, 0.5, ConfigScreen::speed).when(smoothLocked, "smooth_lock"));
 
         all.add(section("postures"));
         all.add(cycle(CONFIGS.poseOffsetMethod));
@@ -507,6 +510,10 @@ public class ConfigScreen extends Screen {
 
     private static String degrees(double value) {
         return String.format(Locale.ROOT, "%.1f°", value);
+    }
+
+    private static String speed(double value) {
+        return String.format(Locale.ROOT, "%.1f/s", value);
     }
 
     private int maxScroll() {
