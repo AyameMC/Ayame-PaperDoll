@@ -20,9 +20,8 @@
 
 package org.ayamemc.ayamepaperdoll.config;
 
-//? if >=26.3 {
 import com.mojang.blaze3d.platform.InputConstants;
-//?} else {
+//? if <26.3 {
 /*import org.lwjgl.glfw.GLFW;
 *///?}
 //? if >=26.1 {
@@ -32,6 +31,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 *///?}
 import net.minecraft.client.gui.screens.Screen;
 //? if >=1.21.10 {
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 //?}
 import net.minecraft.network.chat.Component;
@@ -46,32 +46,13 @@ import static org.ayamemc.ayamepaperdoll.AyamePaperDoll.CONFIGS;
 public class VisualConfigEditorScreen extends Screen {
     private static final String KEY_PREFIX = "config.%s.editor.".formatted(AyamePaperDoll.MOD_ID);
 
-    private static final int GUIDE_LINE = 0x48_FFFFFF;
+    private static final int LINE_COLOR = 0x66_FFFFFF;
     private static final int BORDER_MARGIN = 10;
-
-    private static final int FRAME_IDLE = 0x78_FFFFFF;
-    private static final int FRAME_HOVERED = 0xE6_FFFFFF;
-    private static final int FRAME_MOVE = 0xFF_FFD866;
-    private static final int FRAME_ROTATE = 0xFF_7DD3FC;
-
-    private static final int FILL_HOVER = 0x18_FFFFFF;
-    private static final int FILL_MOVE = 0x22_FFD866;
-    private static final int FILL_ROTATE = 0x20_7DD3FC;
-
-    private static final int HANDLE_IDLE = 0xFF_FFFFFF;
-    private static final int HANDLE_ACTIVE = 0xFF_FFD866;
-    private static final int HANDLE_OUTLINE = 0xA0_000000;
-
-    private static final int BAR_BG = 0xD4_121318;
-    private static final int BAR_BORDER = 0x66_FFFFFF;
-    private static final int KEYCAP_BG = 0xFF_2A2D36;
-    private static final int KEYCAP_BG_ACTIVE = 0xFF_42381E;
-    private static final int KEYCAP_BG_ROTATE = 0xFF_1B3342;
-    private static final int KEYCAP_BORDER = 0x99_A0A8B8;
-    private static final int KEYCAP_TEXT = 0xFF_F2F4F8;
-    private static final int LABEL_TEXT = 0xFF_C8CDD6;
-    private static final int LABEL_ACTIVE = 0xFF_FFFFFF;
-    private static final int DIVIDER_COLOR = 0x3A_FFFFFF;
+    private static final int FRAME = 0x73_FFFFFF;
+    private static final int FRAME_HOVERED = 0xD9_FFFFFF;
+    private static final int CORNER = 0xFF_FFFFFF;
+    private static final int CORNER_ACTIVE = 0xFF_FFFF55;
+    private static final int BAR_BG = 0xB4_000000;
 
     private static final double BOX_HALF_W = 0.6;
     private static final double BOX_TOP = 2.0;
@@ -79,7 +60,6 @@ public class VisualConfigEditorScreen extends Screen {
     private static final double BOX_W_FACTOR = BOX_HALF_W * 2.0;
     private static final double BOX_H_FACTOR = BOX_TOP + BOX_BOTTOM;
     private static final double MIN_DRAG_SIZE = 0.03;
-    private static final long SCROLL_HIGHLIGHT_MS = 450L;
 
     private enum DragMode {
         NONE, MOVE, RESIZE, ROTATE
@@ -118,9 +98,6 @@ public class VisualConfigEditorScreen extends Screen {
         }
     }
 
-    private record HintItem(String key, String action, int accent) {
-    }
-
     private final Screen lastScreen;
     private final PaperDollRenderer paperDollRenderer = PaperDollRenderer.getInstance();
 
@@ -132,7 +109,6 @@ public class VisualConfigEditorScreen extends Screen {
     private double resizeAnchorY;
     private double resizeCornerGrabDx;
     private double resizeCornerGrabDy;
-    private long lastScrollTimeMs;
     private int lastHintBarLeft;
     private int lastHintBarRight;
     private int lastHintBarBottom;
@@ -156,19 +132,19 @@ public class VisualConfigEditorScreen extends Screen {
     /*public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
     *///?}
         //? if >=26.1 {
-        graphics.horizontalLine(0, width, (height / 2) - 1, GUIDE_LINE);
-        graphics.verticalLine((width / 2), -1, height, GUIDE_LINE);
-        graphics.horizontalLine(0, width, (height - BORDER_MARGIN), GUIDE_LINE);
-        graphics.horizontalLine(0, width, BORDER_MARGIN, GUIDE_LINE);
-        graphics.verticalLine((width - BORDER_MARGIN), -1, height, GUIDE_LINE);
-        graphics.verticalLine(BORDER_MARGIN, -1, height, GUIDE_LINE);
+        graphics.horizontalLine(0, width, (height / 2) - 1, LINE_COLOR);
+        graphics.verticalLine((width / 2), -1, height, LINE_COLOR);
+        graphics.horizontalLine(0, width, (height - BORDER_MARGIN), LINE_COLOR);
+        graphics.horizontalLine(0, width, BORDER_MARGIN, LINE_COLOR);
+        graphics.verticalLine((width - BORDER_MARGIN), -1, height, LINE_COLOR);
+        graphics.verticalLine(BORDER_MARGIN, -1, height, LINE_COLOR);
         //?} else {
-        /*graphics.hLine(0, width, (height / 2) - 1, GUIDE_LINE);
-        graphics.vLine((width / 2), -1, height, GUIDE_LINE);
-        graphics.hLine(0, width, (height - BORDER_MARGIN), GUIDE_LINE);
-        graphics.hLine(0, width, BORDER_MARGIN, GUIDE_LINE);
-        graphics.vLine((width - BORDER_MARGIN), -1, height, GUIDE_LINE);
-        graphics.vLine(BORDER_MARGIN, -1, height, GUIDE_LINE);
+        /*graphics.hLine(0, width, (height / 2) - 1, LINE_COLOR);
+        graphics.vLine((width / 2), -1, height, LINE_COLOR);
+        graphics.hLine(0, width, (height - BORDER_MARGIN), LINE_COLOR);
+        graphics.hLine(0, width, BORDER_MARGIN, LINE_COLOR);
+        graphics.vLine((width - BORDER_MARGIN), -1, height, LINE_COLOR);
+        graphics.vLine(BORDER_MARGIN, -1, height, LINE_COLOR);
         *///?}
 
         //? if >=26.4 {
@@ -181,9 +157,9 @@ public class VisualConfigEditorScreen extends Screen {
         FrameBox box = computeFrame();
         Corner hoveredCorner = dragMode == DragMode.RESIZE ? activeCorner
                 : (dragMode == DragMode.NONE ? hitCorner(box, mouseX, mouseY) : Corner.NONE);
-        boolean hoveredBox = dragMode == DragMode.NONE && hoveredCorner == Corner.NONE && box.contains(mouseX, mouseY);
+        boolean hoveredBox = dragMode != DragMode.NONE || hoveredCorner != Corner.NONE || box.contains(mouseX, mouseY);
 
-        paintHintBar(canvas, hoveredCorner, hoveredBox);
+        paintHintBar(canvas);
         paintFrame(canvas, box, hoveredCorner, hoveredBox);
     }
 
@@ -201,7 +177,6 @@ public class VisualConfigEditorScreen extends Screen {
         int y0 = (int) Math.floor(rawTop);
         int y1 = (int) Math.ceil(rawBottom);
 
-        // Clamp to screen bounds while ensuring a minimum grabbable area even if tiny/off-screen.
         int minSpan = 20;
         x0 = Math.clamp(x0, 2, Math.max(2, width - 2));
         x1 = Math.clamp(x1, 2, Math.max(2, width - 2));
@@ -243,150 +218,86 @@ public class VisualConfigEditorScreen extends Screen {
     }
 
     /**
-     * Renders a centered keycap-badge toolbar below the top margin line so each control is
-     * scannable at a glance and highlights dynamically with the active/hovered interaction.
+     * Clean Minecraft-styled control strip positioned below the top margin line so each key
+     * stands out in vanilla yellow without overlapping the guide lines.
      */
-    private void paintHintBar(Canvas canvas, Corner hoveredCorner, boolean hoveredBox) {
-        boolean scrollActive = System.currentTimeMillis() - lastScrollTimeMs < SCROLL_HIGHLIGHT_MS;
-        int moveAccent = (dragMode == DragMode.MOVE || hoveredBox) ? FRAME_MOVE : 0;
-        int resizeAccent = (dragMode == DragMode.RESIZE || hoveredCorner != Corner.NONE) ? FRAME_MOVE : 0;
-        int rotateAccent = dragMode == DragMode.ROTATE ? FRAME_ROTATE : 0;
-        int scrollAccent = scrollActive ? FRAME_MOVE : 0;
-
-        HintItem[] items = {
-                new HintItem(tr("key.lmb_box"), tr("action.move"), moveAccent),
-                new HintItem(tr("key.lmb_corner"), tr("action.resize"), resizeAccent),
-                new HintItem(tr("key.rmb_box"), tr("action.rotate"), rotateAccent),
-                new HintItem(tr("key.scroll"), tr("action.zoom"), scrollAccent),
-                new HintItem("ESC", tr("action.back"), 0)
+    private void paintHintBar(Canvas canvas) {
+        String[] parts = {
+                "§e" + tr("key.lmb_box") + "§r " + tr("action.move"),
+                "§e" + tr("key.lmb_corner") + "§r " + tr("action.resize"),
+                "§e" + tr("key.rmb_box") + "§r " + tr("action.rotate"),
+                "§e" + tr("key.scroll") + "§r " + tr("action.zoom"),
+                "§eR§r " + tr("action.reset"),
+                "§eESC§r " + tr("action.back")
         };
+        String sep = "  §8|§r  ";
+        String singleLine = String.join(sep, parts);
+        int padX = 8;
+        int maxW = Math.max(120, this.width - BORDER_MARGIN * 2 - 8);
+        int barY = BORDER_MARGIN + 4;
 
-        int itemGap = 10;
-        int keyPadX = 4;
-        int keyToLabel = 4;
-        int barPadX = 8;
-        int barH = 20;
-
-        int[] itemWidths = new int[items.length];
-        int totalW = barPadX * 2;
-        for (int i = 0; i < items.length; i++) {
-            int keyW = canvas.textWidth(items[i].key()) + keyPadX * 2;
-            int labelW = canvas.textWidth(items[i].action());
-            itemWidths[i] = keyW + keyToLabel + labelW;
-            totalW += itemWidths[i];
-            if (i > 0) totalW += itemGap;
-        }
-
-        int maxSingleRowW = Math.max(120, this.width - BORDER_MARGIN * 2 - 8);
-        int barY = BORDER_MARGIN + 6;
-
-        if (totalW <= maxSingleRowW) {
-            int barX = (this.width - totalW) / 2;
-            drawPanel(canvas, barX, barY, totalW, barH);
-            drawHintRow(canvas, items, itemWidths, 0, items.length, barX + barPadX, barY, barH, keyPadX, keyToLabel, itemGap);
+        int singleW = canvas.textWidth(singleLine) + padX * 2;
+        if (singleW <= maxW) {
+            int barX = (this.width - singleW) / 2;
+            int barH = 14;
+            drawBox(canvas, barX, barY, singleW, barH);
+            canvas.text(singleLine, barX + padX, barY + 3, 0xFFFFFFFF, true);
             lastHintBarLeft = barX;
-            lastHintBarRight = barX + totalW;
+            lastHintBarRight = barX + singleW;
             lastHintBarBottom = barY + barH;
         } else {
-            // Wrap cleanly into two centered rows on narrow GUI scales.
-            int split = 3;
-            int row1W = rowWidth(itemWidths, 0, split, barPadX, itemGap);
-            int row2W = rowWidth(itemWidths, split, items.length, barPadX, itemGap);
-            int panelW = Math.min(maxSingleRowW, Math.max(row1W, row2W));
-            int panelH = barH * 2 - 2;
-            int barX = (this.width - panelW) / 2;
-            drawPanel(canvas, barX, barY, panelW, panelH);
-            drawHintRow(canvas, items, itemWidths, 0, split, barX + (panelW - row1W) / 2 + barPadX, barY, barH, keyPadX, keyToLabel, itemGap);
-            drawHintRow(canvas, items, itemWidths, split, items.length, barX + (panelW - row2W) / 2 + barPadX, barY + barH - 2, barH, keyPadX, keyToLabel, itemGap);
+            String row1 = parts[0] + sep + parts[1] + sep + parts[2];
+            String row2 = parts[3] + sep + parts[4] + sep + parts[5];
+            int w1 = canvas.textWidth(row1);
+            int w2 = canvas.textWidth(row2);
+            int barW = Math.min(maxW, Math.max(w1, w2) + padX * 2);
+            int barH = 26;
+            int barX = (this.width - barW) / 2;
+            drawBox(canvas, barX, barY, barW, barH);
+            canvas.text(row1, barX + (barW - w1) / 2, barY + 3, 0xFFFFFFFF, true);
+            canvas.text(row2, barX + (barW - w2) / 2, barY + 15, 0xFFFFFFFF, true);
             lastHintBarLeft = barX;
-            lastHintBarRight = barX + panelW;
-            lastHintBarBottom = barY + panelH;
+            lastHintBarRight = barX + barW;
+            lastHintBarBottom = barY + barH;
         }
     }
 
-    private static int rowWidth(int[] itemWidths, int from, int to, int barPadX, int itemGap) {
-        int w = barPadX * 2;
-        for (int i = from; i < to; i++) {
-            w += itemWidths[i];
-            if (i > from) w += itemGap;
-        }
-        return w;
-    }
-
-    private static void drawPanel(Canvas canvas, int x, int y, int w, int h) {
+    private static void drawBox(Canvas canvas, int x, int y, int w, int h) {
         canvas.rect(x, y, w, h, BAR_BG);
-        canvas.rect(x, y, w, 1, BAR_BORDER);
-        canvas.rect(x, y + h - 1, w, 1, BAR_BORDER);
-        canvas.rect(x, y, 1, h, BAR_BORDER);
-        canvas.rect(x + w - 1, y, 1, h, BAR_BORDER);
-    }
-
-    private static void drawHintRow(Canvas canvas, HintItem[] items, int[] itemWidths, int from, int to,
-                                    int startX, int rowY, int rowH, int keyPadX, int keyToLabel, int itemGap) {
-        int x = startX;
-        int keyH = 12;
-        int keyY = rowY + (rowH - keyH) / 2;
-        int textY = keyY + 2;
-        for (int i = from; i < to; i++) {
-            if (i > from) {
-                int divX = x - itemGap / 2;
-                canvas.rect(divX, rowY + 5, 1, rowH - 10, DIVIDER_COLOR);
-            }
-            HintItem item = items[i];
-            boolean active = item.accent() != 0;
-            int keyW = canvas.textWidth(item.key()) + keyPadX * 2;
-
-            int capBg = !active ? KEYCAP_BG : (item.accent() == FRAME_ROTATE ? KEYCAP_BG_ROTATE : KEYCAP_BG_ACTIVE);
-            int capBorder = active ? item.accent() : KEYCAP_BORDER;
-            int capText = active ? item.accent() : KEYCAP_TEXT;
-
-            // Keycap badge with subtle 3D bottom lip
-            canvas.rect(x, keyY, keyW, keyH, capBg);
-            canvas.rect(x, keyY, keyW, 1, capBorder);
-            canvas.rect(x, keyY + keyH - 1, keyW, 1, capBorder);
-            canvas.rect(x, keyY, 1, keyH, capBorder);
-            canvas.rect(x + keyW - 1, keyY, 1, keyH, capBorder);
-            canvas.text(item.key(), x + keyPadX, textY, capText, true);
-
-            canvas.text(item.action(), x + keyW + keyToLabel, textY, active ? LABEL_ACTIVE : LABEL_TEXT, true);
-            x += itemWidths[i] + itemGap;
-        }
+        canvas.rect(x, y, w, 1, FRAME);
+        canvas.rect(x, y + h - 1, w, 1, FRAME);
+        canvas.rect(x, y, 1, h, FRAME);
+        canvas.rect(x + w - 1, y, 1, h, FRAME);
     }
 
     /**
-     * Frames the doll with interactive corner resize handles, hover feedback, and a placement pill.
+     * Frames the doll with classic viewfinder corners (interactive for resizing) and a placement label.
      */
     private void paintFrame(Canvas canvas, FrameBox box, Corner hoveredCorner, boolean hoveredBox) {
         int x0 = box.x0(), y0 = box.y0(), x1 = box.x1(), y1 = box.y1();
         int w = box.width(), h = box.height();
 
-        int fill = switch (dragMode) {
-            case MOVE -> FILL_MOVE;
-            case ROTATE -> FILL_ROTATE;
-            default -> hoveredBox ? FILL_HOVER : 0;
-        };
-        if (fill != 0) {
-            canvas.rect(x0 + 1, y0 + 1, w - 2, h - 2, fill);
-        }
-
-        int edge = switch (dragMode) {
-            case MOVE, RESIZE -> FRAME_MOVE;
-            case ROTATE -> FRAME_ROTATE;
-            case NONE -> (hoveredBox || hoveredCorner != Corner.NONE) ? FRAME_HOVERED : FRAME_IDLE;
-        };
+        int edge = hoveredBox ? FRAME_HOVERED : FRAME;
         canvas.rect(x0, y0, w, 1, edge);
         canvas.rect(x0, y1 - 1, w, 1, edge);
         canvas.rect(x0, y0, 1, h, edge);
         canvas.rect(x1 - 1, y0, 1, h, edge);
 
-        // Four interactive corner resize handles (L-bracket + grab knob)
         int arm = Math.max(4, Math.min(10, Math.min(w, h) / 4));
-        drawCornerHandle(canvas, x0, y0, 1, 1, arm, hoveredCorner == Corner.TOP_LEFT);
-        drawCornerHandle(canvas, x1 - 1, y0, -1, 1, arm, hoveredCorner == Corner.TOP_RIGHT);
-        drawCornerHandle(canvas, x0, y1 - 1, 1, -1, arm, hoveredCorner == Corner.BOTTOM_LEFT);
-        drawCornerHandle(canvas, x1 - 1, y1 - 1, -1, -1, arm, hoveredCorner == Corner.BOTTOM_RIGHT);
+        int tl = hoveredCorner == Corner.TOP_LEFT ? CORNER_ACTIVE : CORNER;
+        int tr = hoveredCorner == Corner.TOP_RIGHT ? CORNER_ACTIVE : CORNER;
+        int bl = hoveredCorner == Corner.BOTTOM_LEFT ? CORNER_ACTIVE : CORNER;
+        int br = hoveredCorner == Corner.BOTTOM_RIGHT ? CORNER_ACTIVE : CORNER;
 
-        // Placement (and rotation while rotating) readout pill
+        canvas.rect(x0 - 1, y0 - 1, arm, 2, tl);
+        canvas.rect(x0 - 1, y0 - 1, 2, arm, tl);
+        canvas.rect(x1 - arm + 1, y0 - 1, arm, 2, tr);
+        canvas.rect(x1 - 1, y0 - 1, 2, arm, tr);
+        canvas.rect(x0 - 1, y1 - 1, arm, 2, bl);
+        canvas.rect(x0 - 1, y1 - arm + 1, 2, arm, bl);
+        canvas.rect(x1 - arm + 1, y1 - 1, arm, 2, br);
+        canvas.rect(x1 - 1, y1 - arm + 1, 2, arm, br);
+
         String label = dragMode == DragMode.ROTATE
                 ? Component.translatable(KEY_PREFIX + "placement_rotate",
                         format(CONFIGS.offsetX.getValue()),
@@ -397,35 +308,16 @@ public class VisualConfigEditorScreen extends Screen {
                         format(CONFIGS.offsetX.getValue()),
                         format(CONFIGS.offsetY.getValue()),
                         format(CONFIGS.size.getValue())).getString();
-        int labelW = canvas.textWidth(label) + 10;
-        int labelH = 14;
+        int labelW = canvas.textWidth(label) + 8;
+        int labelH = 12;
         int labelX = Math.max(2, Math.min(x0, width - labelW - 2));
-        int aboveY = y0 - labelH - 4;
-        boolean collidesHint = aboveY < lastHintBarBottom + 4
-                && labelX < lastHintBarRight + 4
-                && labelX + labelW > lastHintBarLeft - 4;
-        int labelY = (aboveY >= 2 && !collidesHint) ? aboveY : Math.min(y1 + 4, height - labelH - 2);
-        drawPanel(canvas, labelX, labelY, labelW, labelH);
-        canvas.text(label, labelX + 5, labelY + 3, 0xFFFFFFFF, true);
-    }
-
-    private static void drawCornerHandle(Canvas canvas, int cx, int cy, int dirX, int dirY, int arm, boolean active) {
-        int color = active ? HANDLE_ACTIVE : HANDLE_IDLE;
-        int hx = dirX > 0 ? cx - 1 : cx - arm + 2;
-        int vy = dirY > 0 ? cy - 1 : cy - arm + 2;
-
-        // Subtle dark halo behind brackets so handles stay visible over bright backgrounds
-        canvas.rect(hx - 1, cy - 2, arm + 2, 4, HANDLE_OUTLINE);
-        canvas.rect(cx - 2, vy - 1, 4, arm + 2, HANDLE_OUTLINE);
-
-        // L-shaped bracket
-        canvas.rect(hx, cy - 1, arm, 2, color);
-        canvas.rect(cx - 1, vy, 2, arm, color);
-
-        // Grab square at the corner vertex (expands on hover/drag to signal interactivity)
-        int r = active ? 3 : 2;
-        canvas.rect(cx - r - 1, cy - r - 1, r * 2 + 2, r * 2 + 2, HANDLE_OUTLINE);
-        canvas.rect(cx - r, cy - r, r * 2, r * 2, color);
+        int aboveY = y0 - labelH - 2;
+        boolean collidesHint = aboveY < lastHintBarBottom + 3
+                && labelX < lastHintBarRight + 3
+                && labelX + labelW > lastHintBarLeft - 3;
+        int labelY = (aboveY >= 2 && !collidesHint) ? aboveY : Math.min(y1 + 3, height - labelH - 2);
+        canvas.rect(labelX, labelY, labelW, labelH, BAR_BG);
+        canvas.text(label, labelX + 4, labelY + 2, 0xFFFFFFFF, true);
     }
 
     private static String format(double value) {
@@ -469,7 +361,6 @@ public class VisualConfigEditorScreen extends Screen {
             if (corner != Corner.NONE) {
                 dragMode = DragMode.RESIZE;
                 activeCorner = corner;
-                // Anchor the opposite corner in unclamped pixel space so resizing feels 1:1 and never drifts.
                 resizeAnchorX = corner.signX > 0 ? box.rawLeft() : box.rawRight();
                 resizeAnchorY = corner.signY > 0 ? box.rawTop() : box.rawBottom();
                 double grabbedX = corner.signX > 0 ? box.rawRight() : box.rawLeft();
@@ -514,7 +405,6 @@ public class VisualConfigEditorScreen extends Screen {
                 double dx = (targetX - resizeAnchorX) * activeCorner.signX;
                 double dy = (targetY - resizeAnchorY) * activeCorner.signY;
 
-                // Project cursor delta onto the doll frame's aspect diagonal for smooth 1:1 scaling.
                 double denom = BOX_W_FACTOR * BOX_W_FACTOR + BOX_H_FACTOR * BOX_H_FACTOR;
                 double newSizePx = (dx * BOX_W_FACTOR + dy * BOX_H_FACTOR) / denom;
                 double minSize = Math.max(CONFIGS.size.getMin(), MIN_DRAG_SIZE);
@@ -550,6 +440,15 @@ public class VisualConfigEditorScreen extends Screen {
 
     //? if >=1.21.10 {
     @Override
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.key() == InputConstants.KEY_R) {
+            CONFIGS.resetPlacement();
+            return true;
+        }
+        return super.keyPressed(keyEvent);
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (handleMousePressed(event.x(), event.y(), event.button())) return true;
         return super.mouseClicked(event, doubleClick);
@@ -568,6 +467,15 @@ public class VisualConfigEditorScreen extends Screen {
     }
     //?} else {
     /*@Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == InputConstants.KEY_R) {
+            CONFIGS.resetPlacement();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (handleMousePressed(mouseX, mouseY, button)) return true;
         return super.mouseClicked(mouseX, mouseY, button);
@@ -592,7 +500,6 @@ public class VisualConfigEditorScreen extends Screen {
             double newSize = Math.clamp(CONFIGS.size.getValue() + (scrollY / 80.0),
                     CONFIGS.size.getMin(), CONFIGS.size.getMax());
             CONFIGS.size.setValue(newSize);
-            lastScrollTimeMs = System.currentTimeMillis();
             return true;
         }
         return false;

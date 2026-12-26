@@ -142,6 +142,34 @@ public class Configs {
         return this.options;
     }
 
+    public void resetPlacement() {
+        resetOption(offsetX);
+        resetOption(offsetY);
+        resetOption(size);
+        resetOption(rotationX);
+        resetOption(rotationY);
+        resetOption(rotationZ);
+        resetOption(mirrored);
+    }
+
+    public boolean isPlacementModified() {
+        return isModified(offsetX)
+                || isModified(offsetY)
+                || isModified(size)
+                || isModified(rotationX)
+                || isModified(rotationY)
+                || isModified(rotationZ)
+                || isModified(mirrored);
+    }
+
+    private static <T> void resetOption(ConfigOption<T> option) {
+        option.setValue(option.getDefaultValue());
+    }
+
+    private static <T> boolean isModified(ConfigOption<T> option) {
+        return !option.getValue().equals(option.getDefaultValue());
+    }
+
     public enum PoseOffsetMethod {
         AUTO, MANUAL, FORCE_STANDING, DISABLED
     }

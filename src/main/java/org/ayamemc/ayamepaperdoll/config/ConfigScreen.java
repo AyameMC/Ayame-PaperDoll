@@ -109,6 +109,7 @@ public class ConfigScreen extends Screen {
 
     private EditBox searchBox;
     private Button clearSearchButton;
+    private Button resetLocationButton;
     private int listX;
     private int listWidth;
     private int listTop;
@@ -250,12 +251,20 @@ public class ConfigScreen extends Screen {
             button.setTooltip(presetTip);
             addRenderableWidget(button);
         }
-        Button adjust = button(x, moveY, buttonWidth, text("adjust_location"), this::openEditor);
+        Button adjust = button(x, moveY, half, text("adjust_location"), this::openEditor);
         boolean inWorld = this.minecraft.level != null;
         adjust.active = inWorld;
         adjust.setTooltip(Tooltip.create(Component.translatable("config.%s.option.%s.desc".formatted(AyamePaperDoll.MOD_ID,
                 inWorld ? "visual_config_editor" : "visual_config_editor_not_available"))));
         addRenderableWidget(adjust);
+
+        resetLocationButton = button(x + half + 2, moveY, buttonWidth - half - 2, text("reset_location"), () -> {
+            CONFIGS.resetPlacement();
+            refresh();
+        });
+        resetLocationButton.setTooltip(Tooltip.create(text("reset_location.desc")));
+        resetLocationButton.active = CONFIGS.isPlacementModified();
+        addRenderableWidget(resetLocationButton);
     }
 
     private int[] previewBox() {
@@ -623,6 +632,9 @@ public class ConfigScreen extends Screen {
                     widget.setTooltip(tip);
                 }
             }
+        }
+        if (resetLocationButton != null) {
+            resetLocationButton.active = CONFIGS.isPlacementModified();
         }
         placeRows();
     }
