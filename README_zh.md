@@ -1,0 +1,63 @@
+<p align="center">
+  <img src="docs/assets/banner_cn.png" alt="Ayame 纸娃娃" width="100%">
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> | <b>简体中文</b>
+</p>
+
+<p align="center">
+  <a href="https://modrinth.com/mod/ayame-paperdoll"><img alt="Modrinth" src="https://img.shields.io/modrinth/dt/ayame-paperdoll?logo=modrinth&label=Modrinth&color=00AF5C"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/ayame-paperdoll"><img alt="CurseForge" src="https://img.shields.io/curseforge/dt/1133652?logo=curseforge&label=CurseForge&color=F16436"></a>
+  <a href="https://www.mcmod.cn/class/17015.html"><img alt="MC百科" src="https://img.shields.io/badge/MC%E7%99%BE%E7%A7%91-17015-blue"></a>
+  <a href="COPYING.LESSER"><img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--or--later-lightgrey"></a>
+</p>
+
+一款高度可自定义的**基岩版风格客户端纸娃娃模组**，支持 **Fabric** 与 **NeoForge** —— 内置游戏内可视化编辑器与平滑旋转锁定，**零额外前置库**。
+
+> **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
+> 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
+
+## 核心特点
+
+- **游戏内可视化编辑器** — 左键拖动移动，拖四角括号或滚轮缩放，右键拖动旋转，按 `R` 重置位置。
+- **平滑旋转锁定** — 随转身自然跟随并平滑回正（另含锁定、仅偏航、解锁模式，支持独立抬头/低头角度限位）。
+- **分栏实时预览设置** — 左侧实时 3D 预览与四角快捷预设，右侧支持搜索、滑块精准数值输入及姿势/光照调节。
+- **智能显示与多样玩法** — 支持基岩风动作触发显示（冲刺、游泳、潜行、滑翔）、旁观目标跟随、自定义玩家名、放大作为直播/录屏角标，以及 F3/界面自动隐藏。
+- **轻量且真开源** — 仅客户端安装，**NeoForge 无任何前置 · Fabric 仅需 Fabric API**，遵循 **LGPL-3.0-or-later** 开源协议。
+
+<p align="center">
+  <img src="docs/assets/editor_controls_cn.png" alt="可视化编辑器快捷操作" width="100%">
+</p>
+
+按 **`F8`** 快速开关纸娃娃；可通过 **Mod Menu / 模组列表** 或在按键设置中绑定快捷键打开配置界面。
+
+## 实机截图
+
+> **[实机素材占位 2 — 游戏内默认 HUD 截图]**
+> 建议白天开阔风景截图：展示屏幕左上角默认样式纸娃娃（手持武器/灯笼、带披风或骑乘载具效果更佳）。
+
+> **[实机素材占位 3 — 分栏实时配置界面截图（中文界面）]**
+> 展示新版分栏配置界面：左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
+
+> **[实机素材占位 4 — 可选：左下角主播风大图 / 动作触发展示图]**
+> 可选展示放大版角落形象（直播/录屏风格）或疾跑/滑翔/骑乘时的实机效果。
+
+<details>
+<summary><b>依赖说明与整合包兼容性</b></summary>
+
+- **运行环境：** 仅客户端安装（无需安装在服务端）。
+- **前置依赖：** NeoForge 无依赖 · Fabric 仅需 [Fabric API](https://modrinth.com/mod/fabric-api)（[Mod Menu](https://modrinth.com/mod/modmenu) 可选）。
+- **机械动力（Create）：** 内置支持 `*` 通配符的载具屏蔽列表，默认排除动态结构与座椅。
+- **ImmediatelyFast：** 顺畅共存（包含开启镜像模式）。
+- **Tweakeroo：** 开启自由视角时自动隐藏自身名牌。
+- **Entity Model Features (EMF)：** 搭配 *Fresh Animations* 等动画资源包使用时，建议 EMF 为 `3.3.13+`（1.21.1）或 `3.3.10+`（1.21.2+）。
+
+</details>
+
+## 致谢与开源协议
+
+- 分支自 **LucunJi** 的 **[EPR] 额外玩家渲染**（[Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer)，LGPL-3.0）。
+- 吸收了 **Kartonek（`Kartonekk`）** 的 [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll)（LGPL-3.0）中的分栏界面、空闲隐藏与渲染改进。
+- 感谢 **`LightgraycaAT`** 长期贡献多版本移植与渲染修复。
+- 本模组遵循 **LGPL-3.0-or-later** 开源协议（[COPYING.LESSER](COPYING.LESSER)、[COPYING](COPYING)）。

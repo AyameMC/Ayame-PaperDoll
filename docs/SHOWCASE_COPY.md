@@ -1,0 +1,121 @@
+# Ayame PaperDoll — 四端介绍页发布套件（无硬编码 MC 版本号）
+
+## 配套静态图（已生成，位于 `docs/assets/`）
+
+| 文件 | 适用平台 | 说明 |
+|---|---|---|
+| `docs/assets/banner.png` | GitHub `README.md` / Modrinth / CurseForge | 英文像素风头图（不含 MC 版本号，永久免改） |
+| `docs/assets/editor_controls.png` | GitHub `README.md` / Modrinth / CurseForge | 英文可视化编辑器操作图卡 |
+| `docs/assets/banner_cn.png` | GitHub `README_zh.md` / MC百科 | 中文像素风头图（不含 MC 版本号，永久免改） |
+| `docs/assets/editor_controls_cn.png` | GitHub `README_zh.md` / MC百科 | 中文可视化编辑器操作图卡 |
+
+---
+
+## 1. 搜索卡片摘要（Summary）
+
+- **Modrinth / CurseForge (EN)**:
+  > Standalone Bedrock-style Paper Doll HUD with an in-game drag/resize editor, smooth rotation lock & zero extra library deps.
+- **MC百科 (CN)**:
+  > 独立运行的基岩版风格纸娃娃模组：内置游戏内拖拽缩放编辑器与平滑锁定，零额外前置库，支持 Fabric 与 NeoForge。
+
+---
+
+## 2. Modrinth / CurseForge 正文（EN）
+
+```markdown
+![Ayame PaperDoll](替换为上传后的 banner.png 链接)
+
+A customizable, client-side **Bedrock-style Paper Doll HUD** for **Fabric** and **NeoForge** — with an in-game visual editor, smooth rotation lock, and **zero extra library dependencies**.
+
+> **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
+> 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
+
+## Features
+
+- **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
+- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock, Yaw Only & Unlock, with independent pitch/yaw limits).
+- **Live Preview Settings** — Searchable split-pane menu with corner presets, exact numeric inputs, and pose/lighting controls.
+- **Smart Visibility** — Optional Bedrock-style action-only display (sprint, swim, sneak, fly), spectator following, streamer-friendly corner sizing, and auto-hide on F3/GUIs.
+- **Lightweight & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **LGPL-3.0-or-later**.
+
+![Visual Editor Controls](替换为上传后的 editor_controls.png 链接)
+
+Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** (or bind a key in Controls).
+
+## Screenshots
+
+> **[实机素材占位 2 — 游戏内默认 HUD 截图]**
+> 白天开阔风景，展示左上角默认纸娃娃（手持武器/灯笼、带披风或骑乘载具效果更佳）。
+
+> **[实机素材占位 3 — 分栏实时配置界面截图（英文界面）]**
+> 左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
+
+> **[实机素材占位 4 — 可选：左下角主播风大图 / 动作触发展示图]**
+> 可选展示放大版角落形象（直播/录屏风格）或疾跑/滑翔/骑乘效果。
+
+<details>
+<summary><b>Modpack Compatibility & Requirements</b></summary>
+
+- **Environment:** Client-side only (no server installation needed).
+- **Dependencies:** NeoForge: none · Fabric: [Fabric API](https://modrinth.com/mod/fabric-api) ([Mod Menu](https://modrinth.com/mod/modmenu) optional).
+- **Create:** Contraptions & seats are excluded by default via the configurable wildcard Vehicle Blacklist.
+- **ImmediatelyFast:** Works cleanly (including Mirrored mode).
+- **Tweakeroo:** Hides your own nametag during Freecam.
+- **Entity Model Features (EMF):** Use EMF `3.3.13+` (`1.21.1`) or `3.3.10+` (`1.21.2+`) with animation packs like *Fresh Animations*.
+
+</details>
+
+## Credits & License
+
+- Forked from [Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer) by **LucunJi** (LGPL-3.0).
+- Incorporates UI, idle-hide, and rendering improvements from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by **Kartonek** (`Kartonekk`, LGPL-3.0).
+- Multi-version ports and rendering fixes contributed by **LightgraycaAT**.
+- Licensed under **LGPL-3.0-or-later**.
+```
+
+---
+
+## 3. MC百科 正文（CN）
+
+```markdown
+![Ayame 纸娃娃](替换为上传后的 banner_cn.png)
+
+**Ayame 纸娃娃（Ayame PaperDoll）** 是一款仅需客户端安装的**基岩版风格纸娃娃模组**，支持 **Fabric** 与 **NeoForge** —— 内置游戏内可视化编辑器与平滑旋转锁定，**零额外前置库**。
+
+> **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
+> 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
+
+### 核心特点
+
+- **游戏内可视化编辑器** — 左键拖动移动，拖四角括号或滚轮缩放，右键拖动旋转，按 `R` 重置位置。
+- **平滑旋转锁定** — 随转身自然跟随并平滑回正（另含锁定、仅偏航、解锁模式，支持独立抬头/低头角度限位）。
+- **分栏实时预览设置** — 左侧实时 3D 预览与四角快捷预设，右侧支持搜索、滑块精准数值输入及姿势/光照调节。
+- **智能显示与多样玩法** — 支持基岩风动作触发显示（冲刺、游泳、潜行、滑翔）、旁观目标跟随、自定义玩家名、放大作为直播/录屏角标，以及 F3/界面自动隐藏。
+- **轻量且真开源** — 仅客户端安装，**NeoForge 无任何前置 · Fabric 仅需 Fabric API**，遵循 **LGPL-3.0-or-later** 开源协议。
+
+![可视化编辑器快捷操作](替换为上传后的 editor_controls_cn.png)
+
+按 **`F8`** 快速开关纸娃娃；可通过 **Mod Menu / 模组列表** 或在按键设置中绑定快捷键打开配置界面。
+
+### 实机截图
+
+> **[实机素材占位 2 — 游戏内默认 HUD 截图]**
+> 白天开阔风景，展示左上角默认纸娃娃（手持武器/灯笼、带披风或骑乘载具效果更佳）。
+
+> **[实机素材占位 3 — 分栏实时配置界面截图（中文界面）]**
+> 左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
+
+> **[实机素材占位 4 — 可选：左下角主播风大图 / 动作触发展示图]**
+> 可选展示放大版角落形象（直播/录屏风格）或疾跑/滑翔/骑乘效果。
+
+### 兼容性参考
+
+- **机械动力（Create）**：默认通过支持 `*` 通配符的载具屏蔽列表排除动态结构与座椅。
+- **ImmediatelyFast / Tweakeroo**：顺畅共存（含镜像模式与自由视角自动隐藏名牌）。
+- **EMF / Fresh Animations**：搭配使用时建议 EMF 为 `3.3.13+`（1.21.1）或 `3.3.10+`（1.21.2+）。
+
+### 致谢与协议
+
+- 分支自 **LucunJi** 的 **[EPR] 额外玩家渲染**（LGPL-3.0）；吸收了 **Kartonek**（[Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll)，LGPL-3.0）的界面与渲染改进；感谢 **`LightgraycaAT`** 长期贡献多版本移植与渲染修复。
+- 遵循 **LGPL-3.0-or-later** 开源协议。
+```

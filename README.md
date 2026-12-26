@@ -1,24 +1,63 @@
-# Ayame PaperDoll
+<p align="center">
+  <img src="docs/assets/banner.png" alt="Ayame PaperDoll" width="100%">
+</p>
 
-### [Modrinth](https://modrinth.com/mod/ayame-paperdoll) | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/ayame-paperdoll) | [McMod](https://www.mcmod.cn/class/17015.html)
+<p align="center">
+  <b>English</b> | <a href="README_zh.md">简体中文</a>
+</p>
 
+<p align="center">
+  <a href="https://modrinth.com/mod/ayame-paperdoll"><img alt="Modrinth" src="https://img.shields.io/modrinth/dt/ayame-paperdoll?logo=modrinth&label=Modrinth&color=00AF5C"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/ayame-paperdoll"><img alt="CurseForge" src="https://img.shields.io/curseforge/dt/1133652?logo=curseforge&label=CurseForge&color=F16436"></a>
+  <a href="https://www.mcmod.cn/class/17015.html"><img alt="MCMod" src="https://img.shields.io/badge/MCMod-17015-blue"></a>
+  <a href="COPYING.LESSER"><img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--or--later-lightgrey"></a>
+</p>
 
-Ayame PaperDoll is a highly configurable paper doll mod and a fork of [Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer). It adds support for **NeoForge and higher versions of Minecraft**, along with **more useful key bindings**, **additional configuration options** (such as **Rotation Unlock**), and a **Visual Configuration Editor**.
+A customizable, client-side **Bedrock-style Paper Doll HUD** for **Fabric** and **NeoForge** — with an in-game visual editor, smooth rotation lock, and **zero extra library dependencies**.
 
-### Default Position and Style:
-![Default Position and Style](https://cdn.modrinth.com/data/cached_images/6e7af18771d006eda3077d33800250bc80cdd647.png)
+> **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
+> 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
 
-By default, it renders a player model in the top-left corner of the screen and provides a richly customizable configuration screen, which can be accessed through the mod menu or a key binding (default is none). You can also toggle the visibility of the paper doll using a key binding (default is F8).
+## Features
 
-### Config Screen:
-![Config Screen](https://cdn.modrinth.com/data/cached_images/44e1b59e5019df8f03c34fa5d677841eacc26896.png)
-![Config Screen](https://cdn.modrinth.com/data/cached_images/c3e90083ab02fc63bda0da3bab7b851f8308382e.png)
-### Visual Configuration Editor:
-![Visual Configuration Editor](https://cdn.modrinth.com/data/cached_images/0bda8a26fc0822669f736d4caa0fee140354bdb2.png)
+- **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
+- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock, Yaw Only & Unlock, with independent pitch/yaw limits).
+- **Live Preview Settings** — Searchable split-pane menu with corner presets, exact numeric inputs, and pose/lighting controls.
+- **Smart Visibility** — Optional Bedrock-style action-only display (sprint, swim, sneak, fly), spectator following, streamer-friendly corner sizing, and auto-hide on F3/GUIs.
+- **Lightweight & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **LGPL-3.0-or-later**.
 
-### Credits & License
-- Forked from [Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer) by LucunJi (LGPL-3.0).
-- Absorbed rendering & vehicle bug fixes, the split-pane searchable configuration UI with numeric slider inputs, the visual editor viewfinder, and Bedrock-style auto-hide when idle from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by Kartonek (`Kartonekk`) under LGPL-3.0.
-- Multi-version ports (`1.21.10–26.4`) and rendering fixes contributed by `LightgraycaAT`.
-- Thanks to all other contributors listed in `fabric.mod.json` and `neoforge.mods.toml`.
-- Licensed under the **GNU Lesser General Public License v3.0 or later** ([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)).
+<p align="center">
+  <img src="docs/assets/editor_controls.png" alt="Visual Editor Controls" width="100%">
+</p>
+
+Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** (or bind a key in Controls).
+
+## Screenshots
+
+> **[实机素材占位 2 — 游戏内默认 HUD 截图]**
+> 建议白天开阔风景截图：展示屏幕左上角默认样式纸娃娃（手持武器/灯笼、带披风或骑乘载具效果更佳）。
+
+> **[实机素材占位 3 — 分栏实时配置界面截图（英文界面）]**
+> 展示新版分栏配置界面：左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
+
+> **[实机素材占位 4 — 可选：左下角主播风大图 / 动作触发展示图]**
+> 可选展示放大版角落形象（直播/录屏风格）或疾跑/滑翔/骑乘时的实机效果。
+
+<details>
+<summary><b>Modpack Compatibility & Requirements</b></summary>
+
+- **Environment:** Client-side only (no server installation needed).
+- **Dependencies:** NeoForge: none · Fabric: [Fabric API](https://modrinth.com/mod/fabric-api) ([Mod Menu](https://modrinth.com/mod/modmenu) optional).
+- **Create:** Contraptions & seats are excluded by default via the configurable wildcard Vehicle Blacklist.
+- **ImmediatelyFast:** Works cleanly (including Mirrored mode).
+- **Tweakeroo:** Hides your own nametag during Freecam.
+- **Entity Model Features (EMF):** Use EMF `3.3.13+` (`1.21.1`) or `3.3.10+` (`1.21.2+`) with animation packs like *Fresh Animations*.
+
+</details>
+
+## Credits & License
+
+- Forked from [Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer) by **LucunJi** (LGPL-3.0).
+- Incorporates UI, idle-hide, and rendering improvements from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by **Kartonek** (`Kartonekk`, LGPL-3.0).
+- Multi-version ports and rendering fixes contributed by **LightgraycaAT**.
+- Licensed under **LGPL-3.0-or-later** ([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)).
