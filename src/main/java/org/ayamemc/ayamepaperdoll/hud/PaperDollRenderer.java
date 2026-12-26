@@ -571,7 +571,10 @@ public class PaperDollRenderer {
         try {
             PoseStack poseStack = createLegacyPoseStack();
             poseStack.mulPose(Axis.YP.rotationDegrees(-(float) lightDegree - 180));
-            poseStack.translate((mirror ? -1 : 1) * posX, posY, 0);
+            // Shift the doll forward along eye Z (negated by modelViewStack's Z flip) so laid-down
+            // or deeply rotated poses stay strictly in front of the z=0 GUI/preview background plane.
+            double zOffset = Math.min(4000.0, Math.max(250.0, size * 3.0));
+            poseStack.translate((mirror ? -1 : 1) * posX, posY, -zOffset);
             poseStack.scale((float) size, (float) size, (float) size);
             Quaternionf zRot = new Quaternionf().rotateZ((float) Math.PI);
 

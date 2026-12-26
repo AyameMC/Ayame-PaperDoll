@@ -841,7 +841,7 @@ public class ConfigScreen extends Screen {
         CONFIGS.offsetY.setValue((box[3] - 12) / (double) this.height);
         CONFIGS.size.setValue(sizePx / this.height);
         try {
-            paintDoll(canvas);
+            paintDoll(canvas, sizePx);
         } finally {
             CONFIGS.offsetX.setValue(offsetX);
             CONFIGS.offsetY.setValue(offsetY);
@@ -852,7 +852,7 @@ public class ConfigScreen extends Screen {
         canvas.text(hint, box[0] + (w - canvas.textWidth(hint)) / 2, box[3] - 10, hovered ? GREY : DIM, false);
     }
 
-    private void paintDoll(Canvas canvas) {
+    private void paintDoll(Canvas canvas, double sizePx) {
         //? if >=26.4 {
         previewHud.extractPaperdoll(canvas.graphics());
         //?} else if >=1.21.4 {
@@ -861,7 +861,8 @@ public class ConfigScreen extends Screen {
         /*previewHud.extractPaperdoll(canvas.graphics(), this.minecraft.getTimer().getGameTimeDeltaPartialTick(true));
         *///?}
         //? if <1.21.8 {
-        /*canvas.graphics().pose().translate(0, 0, 200);
+        /*float postZ = (float) Math.min(8000.0, Math.max(600.0, sizePx * 6.0));
+        canvas.graphics().pose().translate(0, 0, postZ);
         *///?}
     }
 

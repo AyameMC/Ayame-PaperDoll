@@ -18,6 +18,8 @@
  *     along with Ayame PaperDoll.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import java.net.URI
+
 plugins {
     id("net.neoforged.moddev") version "2.0.151"
     id("maven-publish")
@@ -28,6 +30,35 @@ val is26Plus = stonecutter.eval(mcVersion, ">=26.1")
 val is263Plus = stonecutter.eval(mcVersion, ">=26.3")
 val requiredJava = if (is26Plus) JavaVersion.VERSION_25 else JavaVersion.VERSION_21
 val accessTransformerFile = rootProject.file("access/${stonecutter.properties["access_file"]}.accesstransformer.cfg")
+val devMcpRequested = providers.gradleProperty("devMcp").map(String::toBoolean).getOrElse(false)
+val devMcpEnabled = devMcpRequested && (
+    providers.gradleProperty("devMcpTarget").orNull == project.name ||
+    gradle.startParameter.taskNames.any {
+        it.contains("runClient") && (it == "runClient" || it.contains(":${project.name}:") || it.startsWith("${project.name}:"))
+    }
+)
+val devMcpVersion = providers.gradleProperty("devMcpVersion").getOrElse("v0.4.40")
+
+fun resolveDevMcpJar(loader: String): File? {
+    if (!devMcpEnabled) return null
+    val fileName = "minecraft-mcp-$mcVersion-$loader-$devMcpVersion.jar"
+    val cacheDir = rootProject.file(".gradle/dev-mcp/$devMcpVersion")
+    val jarFile = File(cacheDir, fileName)
+    if (jarFile.exists() && jarFile.length() > 0L) return jarFile
+    val url = "https://github.com/langyo/minecraft-mod-mcp/releases/download/$devMcpVersion/$fileName"
+    return try {
+        cacheDir.mkdirs()
+        URI(url).toURL().openStream().use { input ->
+            jarFile.outputStream().use { output -> input.copyTo(output) }
+        }
+        logger.lifecycle("[devMcp] Cached $fileName")
+        jarFile
+    } catch (e: Exception) {
+        jarFile.delete()
+        logger.warn("[devMcp] No JAR available for $mcVersion-$loader at $url (${e.message})")
+        null
+    }
+}
 
 group = rootProject.property("mod_maven_group").toString()
 version = "${rootProject.property("mod_version")}+$mcVersion"
@@ -45,10 +76,28 @@ neoForge {
     version = stonecutter.properties["neoforge_version"]
     accessTransformers.from(accessTransformerFile)
 
+    runs {
+        create("client") {
+            client()
+            if (devMcpEnabled) {
+                systemProperty("mcp.remote_control", "true")
+            }
+        }
+    }
+
     mods {
         create(rootProject.property("mod_id").toString()) {
             sourceSet(sourceSets.main.get())
         }
+    }
+}
+
+val localRuntime by configurations.creating
+configurations.runtimeClasspath.get().extendsFrom(localRuntime)
+
+dependencies {
+    resolveDevMcpJar("neoforge")?.let { mcpJar ->
+        localRuntime(files(mcpJar))
     }
 }
 
