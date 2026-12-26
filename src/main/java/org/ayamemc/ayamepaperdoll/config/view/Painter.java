@@ -40,11 +40,15 @@ public final class Painter implements Renderable {
     @Override
     //? if >=26.4 {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
+        action.accept(new Canvas(graphics, graphics.mouseX(), graphics.mouseY()));
+    }
     //?} else if >=26.1 {
     /*public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        action.accept(new Canvas(graphics, mouseX, mouseY));
+    }
     *///?} else {
     /*public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-    *///?}
-        action.accept(new Canvas(graphics));
+        action.accept(new Canvas(graphics, mouseX, mouseY));
     }
+    *///?}
 }

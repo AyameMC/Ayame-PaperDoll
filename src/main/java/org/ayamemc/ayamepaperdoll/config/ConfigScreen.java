@@ -32,6 +32,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 //? if >=1.21.10 {
@@ -65,41 +66,49 @@ import java.util.function.Predicate;
 import static org.ayamemc.ayamepaperdoll.AyamePaperDoll.CONFIGS;
 
 /**
- * Split-pane settings screen: a live preview of the paper doll on the left with corner presets and
- * the visual editor under it, and a searchable, scrolling list of grouped settings on the right.
- * Each row shows a reset button once its value differs from the default, and inactive rows are
- * greyed out with a tooltip explaining why.
+ * Split-pane settings screen: a live preview of the paper doll on the left with drag-to-rotate,
+ * corner presets, and the visual editor under it; and a searchable, scrolling list of grouped
+ * settings on the right. Each row highlights on hover, supports full-row tooltips, marks modified
+ * entries with a subtle accent bar and reset button, and greys out inactive rows with reasons.
  */
 public class ConfigScreen extends Screen {
     private static final String KEY = "config.%s.screen.".formatted(AyamePaperDoll.MOD_ID);
     private static final int HEADER = 24;
     private static final int FOOTER = 30;
     private static final int ROW = 22;
-    private static final int SECTION = 18;
+    private static final int SECTION = 20;
     private static final int SCROLL_STEP = 22;
     private static final int NUMBER_BOX = 40;
     private static final int LINE = 0xFF5A5A5A;
+    private static final int LINE_SOFT = 0x885A5A5A;
+    private static final int LINE_HOVER = 0xFF909090;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int GREY = 0xFFA0A0A0;
     private static final int DIM = 0xFF707070;
-    private static final int YELLOW = 0xFFFFFF55;
+    private static final int GOLD = 0xFFFFD866;
     private static final int VALID = 0xFFE0E0E0;
     private static final int INVALID = 0xFFFF5555;
+    private static final int ROW_HOVER = 0x1CFFFFFF;
+    private static final int SECTION_BG = 0x40000000;
 
     private final Screen lastScreen;
     private final List<? extends ConfigOption<?>> options;
     private final PaperDollRenderer previewHud = PaperDollRenderer.getInstance();
 
     private final List<Row> rows = new ArrayList<>();
+    private final List<AbstractWidget> rowWidgets = new ArrayList<>();
     private String search = "";
     private boolean searchFocused;
+    private boolean forceSearchFocus;
     private boolean rebuild;
     private int scroll;
     private int contentHeight;
     private boolean draggingBar;
+    private boolean draggingPreview;
     private double grabOffset;
 
     private EditBox searchBox;
+    private Button clearSearchButton;
     private int listX;
     private int listWidth;
     private int listTop;
@@ -127,13 +136,15 @@ public class ConfigScreen extends Screen {
         final boolean section;
         boolean labelled = true;
         BooleanSupplier enabled = () -> true;
-        Component tip = Component.empty();
-        Component disabledTip = Component.empty();
+        Tooltip enabledTooltip;
+        Tooltip disabledTooltip;
+        Boolean lastEnabled;
         BooleanSupplier changed = () -> false;
         Runnable refresh = () -> {
         };
         final List<AbstractWidget> widgets = new ArrayList<>();
         final List<Integer> offsets = new ArrayList<>();
+        LabelArea labelArea;
         Button resetButton;
         int y;
 
@@ -146,7 +157,7 @@ public class ConfigScreen extends Screen {
 
         Row when(BooleanSupplier condition, String why) {
             enabled = condition;
-            disabledTip = text("why." + why);
+            disabledTooltip = Tooltip.create(text("why." + why));
             return this;
         }
 
@@ -167,7 +178,9 @@ public class ConfigScreen extends Screen {
         addPainter(this::paintPreview);
         addLeftButtons();
 
-        searchBox = new TextBox(listX + 5, HEADER + 4, listWidth - 10, 16);
+        int searchFullW = listWidth - 10;
+        int searchClearW = 16;
+        searchBox = new TextBox(listX + 5, HEADER + 4, search.isEmpty() ? searchFullW : searchFullW - searchClearW - 2, 16);
         searchBox.setHint(text("search").withStyle(ChatFormatting.DARK_GRAY));
         searchBox.setMaxLength(32);
         searchBox.setValue(search);
@@ -178,16 +191,33 @@ public class ConfigScreen extends Screen {
             rebuild = true;
         });
         addRenderableWidget(searchBox);
+
+        clearSearchButton = button(listX + listWidth - 5 - searchClearW, HEADER + 4, searchClearW, 16, Component.literal("×"), () -> {
+            search = "";
+            scroll = 0;
+            forceSearchFocus = true;
+            rebuild = true;
+        });
+        clearSearchButton.setTooltip(Tooltip.create(text("clear_search")));
+        setWidgetVisible(clearSearchButton, !search.isEmpty());
+        addRenderableWidget(clearSearchButton);
+
         if (searchFocused) {
             setFocused(searchBox);
             searchBox.setFocused(true);
         }
 
-        addRenderableWidget(button(this.width - 214, this.height - 25, 104, text("reset_all"), this::confirmReset));
-        addRenderableWidget(button(this.width - 106, this.height - 25, 100, text("done"), this::onClose));
+        int footerPad = 5;
+        int footerGap = 6;
+        int footerAvail = listWidth - footerPad * 2 - footerGap;
+        int resetW = footerAvail / 2;
+        int doneW = footerAvail - resetW;
+        addRenderableWidget(button(listX + footerPad, this.height - 25, resetW, text("reset_all"), this::confirmReset));
+        addRenderableWidget(button(listX + footerPad + resetW + footerGap, this.height - 25, doneW, text("done"), this::onClose));
 
         addPainter(this::beginList);
         rows.clear();
+        rowWidgets.clear();
         buildRows();
         placeRows();
         addPainter(this::endList);
@@ -205,7 +235,7 @@ public class ConfigScreen extends Screen {
     private void addLeftButtons() {
         int buttonWidth = Math.min(220, listX - 16);
         int x = (listX - buttonWidth) / 2;
-        int moveY = this.height - FOOTER - 34;
+        int moveY = this.height - FOOTER - 36;
         int half = (buttonWidth - 2) / 2;
         String[] keys = {"top_left", "top_right", "bottom_left", "bottom_right"};
         Configs.Presets[] presets = {CONFIGS.topLeft, CONFIGS.topRight, CONFIGS.bottomLeft, CONFIGS.bottomRight};
@@ -229,11 +259,20 @@ public class ConfigScreen extends Screen {
     }
 
     private int[] previewBox() {
-        return new int[]{8, HEADER + 16, listX - 8, this.height - FOOTER - 34 - 46 - 6};
+        return new int[]{8, HEADER + 16, listX - 8, this.height - FOOTER - 36 - 46 - 6};
+    }
+
+    private boolean inPreviewBox(double mouseX, double mouseY) {
+        int[] box = previewBox();
+        return mouseX >= box[0] && mouseX < box[2] && mouseY >= box[1] && mouseY < box[3];
     }
 
     private static Button button(int x, int y, int width, Component message, Runnable action) {
-        var button = new ConfigWidgetRegistry.ConfigButton(width, 20, message, pressed -> action.run());
+        return button(x, y, width, 20, message, action);
+    }
+
+    private static Button button(int x, int y, int width, int height, Component message, Runnable action) {
+        var button = new ConfigWidgetRegistry.ConfigButton(width, height, message, pressed -> action.run());
         button.setX(x);
         button.setY(y);
         return button;
@@ -252,7 +291,7 @@ public class ConfigScreen extends Screen {
                 }
                 save();
             }
-            open(new ConfigScreen(lastScreen, options));
+            open(this);
         }, text("reset_all.title"), text("reset_all.message")));
     }
 
@@ -326,8 +365,18 @@ public class ConfigScreen extends Screen {
 
         filter(all);
         for (Row row : rows) {
-            for (AbstractWidget widget : row.widgets) addRenderableWidget(widget);
-            if (row.resetButton != null) addRenderableWidget(row.resetButton);
+            if (row.labelArea != null) {
+                addRenderableWidget(row.labelArea);
+                rowWidgets.add(row.labelArea);
+            }
+            for (AbstractWidget widget : row.widgets) {
+                addRenderableWidget(widget);
+                rowWidgets.add(widget);
+            }
+            if (row.resetButton != null) {
+                addRenderableWidget(row.resetButton);
+                rowWidgets.add(row.resetButton);
+            }
         }
     }
 
@@ -363,11 +412,11 @@ public class ConfigScreen extends Screen {
     }
 
     private int rowX() {
-        return listX + 5;
+        return listX + 6;
     }
 
     private int rowWidth() {
-        return listWidth - 18;
+        return listWidth - 19;
     }
 
     private int controlWidth() {
@@ -385,11 +434,15 @@ public class ConfigScreen extends Screen {
 
     private Row row(ConfigOption<?> option, String extraSearch) {
         String label = option.getName().getString();
-        Row row = new Row(label, (label + " " + extraSearch).toLowerCase(Locale.ROOT), ROW, false);
-        row.tip = Component.empty()
+        String desc = option.getDescription().getString();
+        Row row = new Row(label, (label + " " + desc + " " + extraSearch).toLowerCase(Locale.ROOT), ROW, false);
+        Component tip = Component.empty()
                 .append(option.getName().copy().withStyle(ChatFormatting.YELLOW))
                 .append("\n")
                 .append(option.getDescription());
+        row.enabledTooltip = Tooltip.create(tip);
+        int labelWidth = Math.max(10, controlX() - rowX() - 4);
+        row.labelArea = new LabelArea(rowX(), 0, labelWidth, ROW);
         return row;
     }
 
@@ -397,7 +450,7 @@ public class ConfigScreen extends Screen {
         row.changed = changed;
         Button button = button(rowX() + rowWidth() - 15, 0, 15, Component.empty(), () -> {
             reset.run();
-            rebuild = true;
+            refresh();
         });
         button.setTooltip(Tooltip.create(text("reset_one")));
         row.resetButton = button;
@@ -520,11 +573,28 @@ public class ConfigScreen extends Screen {
         return Math.max(0, contentHeight - (listBottom - listTop));
     }
 
+    private int countModified() {
+        int count = 0;
+        for (var option : options) {
+            if (!option.getCategory().equals(Configs.HIDDEN_CATEGORY) && !option.isValueDefault()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     private void placeRows() {
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
         for (Row row : rows) {
             int y = listTop + row.y - scroll;
             boolean inView = y + row.height > listTop && y < listBottom;
+            if (row.labelArea != null) {
+                int top = Math.max(listTop, y);
+                int bottom = Math.min(listBottom, y + row.height);
+                row.labelArea.setY(top);
+                row.labelArea.setHeight(Math.max(0, bottom - top));
+                setWidgetVisible(row.labelArea, bottom > top);
+            }
             for (int i = 0; i < row.widgets.size(); i++) {
                 AbstractWidget widget = row.widgets.get(i);
                 widget.setY(y + row.offsets.get(i));
@@ -541,10 +611,17 @@ public class ConfigScreen extends Screen {
         for (Row row : rows) {
             row.refresh.run();
             boolean enabled = row.enabled.getAsBoolean();
-            Component tip = enabled ? row.tip : row.disabledTip;
-            for (AbstractWidget widget : row.widgets) {
-                widget.active = enabled;
-                if (!tip.getString().isEmpty()) widget.setTooltip(Tooltip.create(tip));
+            if (row.lastEnabled == null || row.lastEnabled != enabled) {
+                row.lastEnabled = enabled;
+                Tooltip tip = enabled ? row.enabledTooltip : row.disabledTooltip;
+                if (row.labelArea != null) {
+                    row.labelArea.active = enabled;
+                    row.labelArea.setTooltip(tip);
+                }
+                for (AbstractWidget widget : row.widgets) {
+                    widget.active = enabled;
+                    widget.setTooltip(tip);
+                }
             }
         }
         placeRows();
@@ -555,7 +632,8 @@ public class ConfigScreen extends Screen {
         super.tick();
         if (rebuild) {
             rebuild = false;
-            searchFocused = searchBox.isFocused();
+            searchFocused = forceSearchFocus || searchBox.isFocused();
+            forceSearchFocus = false;
             rebuildWidgets();
         }
         refresh();
@@ -587,10 +665,12 @@ public class ConfigScreen extends Screen {
         return listTop + (maxScroll() == 0 ? 0 : travel * scroll / maxScroll());
     }
 
+    private boolean overBar(double mouseX, double mouseY) {
+        return maxScroll() > 0 && mouseX >= barX() && mouseX < listX + listWidth && mouseY >= listTop && mouseY < listBottom;
+    }
+
     private boolean grabBar(double mouseX, double mouseY) {
-        if (maxScroll() == 0 || mouseX < barX() || mouseX >= listX + listWidth || mouseY < listTop || mouseY >= listBottom) {
-            return false;
-        }
+        if (!overBar(mouseX, mouseY)) return false;
         int knob = knobY();
         draggingBar = true;
         grabOffset = mouseY >= knob && mouseY < knob + knobHeight() ? mouseY - knob : knobHeight() / 2.0;
@@ -604,42 +684,99 @@ public class ConfigScreen extends Screen {
         placeRows();
     }
 
+    private boolean startPreviewDrag(double mouseX, double mouseY, int button) {
+        if ((button == 0 || button == 1)
+                && inPreviewBox(mouseX, mouseY)
+                && this.minecraft.level != null
+                && CONFIGS.displayPaperDoll.getValue()) {
+            draggingPreview = true;
+            setFocused(null);
+            return true;
+        }
+        return false;
+    }
+
+    private void dragPreview(double deltaX, double deltaY) {
+        double rotY = Math.clamp(CONFIGS.rotationY.getValue() + deltaX * 0.8,
+                CONFIGS.rotationY.getMin(), CONFIGS.rotationY.getMax());
+        double rotX = Math.clamp(CONFIGS.rotationX.getValue() - deltaY * 0.5,
+                CONFIGS.rotationX.getMin(), CONFIGS.rotationX.getMax());
+        CONFIGS.rotationY.setValue(Math.round(rotY * 10.0) / 10.0);
+        CONFIGS.rotationX.setValue(Math.round(rotX * 10.0) / 10.0);
+        refresh();
+    }
+
+    private boolean dispatchClickAvoidingClippedRows(double mouseX, double mouseY, BooleanSupplier superCall) {
+        // Prevent half-scrolled list widgets outside [listTop, listBottom) from stealing clicks on the search bar or footer.
+        if (!overList(mouseX) || (mouseY >= listTop && mouseY < listBottom)) {
+            return superCall.getAsBoolean();
+        }
+        boolean[] prev = new boolean[rowWidgets.size()];
+        for (int i = 0; i < rowWidgets.size(); i++) {
+            prev[i] = isWidgetVisible(rowWidgets.get(i));
+            setWidgetVisible(rowWidgets.get(i), false);
+        }
+        try {
+            return superCall.getAsBoolean();
+        } finally {
+            for (int i = 0; i < rowWidgets.size(); i++) {
+                setWidgetVisible(rowWidgets.get(i), prev[i]);
+            }
+        }
+    }
+
     //? if >=1.21.10 {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0 && grabBar(event.x(), event.y())) return true;
-        return super.mouseClicked(event, doubleClick);
+        if (startPreviewDrag(event.x(), event.y(), event.button())) return true;
+        return dispatchClickAvoidingClippedRows(event.x(), event.y(), () -> super.mouseClicked(event, doubleClick));
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        if (!draggingBar) return super.mouseDragged(event, deltaX, deltaY);
-        dragBar(event.y());
-        return true;
+        if (draggingBar) {
+            dragBar(event.y());
+            return true;
+        }
+        if (draggingPreview) {
+            dragPreview(deltaX, deltaY);
+            return true;
+        }
+        return super.mouseDragged(event, deltaX, deltaY);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         draggingBar = false;
+        draggingPreview = false;
         return super.mouseReleased(event);
     }
     //?} else {
     /*@Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && grabBar(mouseX, mouseY)) return true;
-        return super.mouseClicked(mouseX, mouseY, button);
+        if (startPreviewDrag(mouseX, mouseY, button)) return true;
+        return dispatchClickAvoidingClippedRows(mouseX, mouseY, () -> super.mouseClicked(mouseX, mouseY, button));
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (!draggingBar) return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-        dragBar(mouseY);
-        return true;
+        if (draggingBar) {
+            dragBar(mouseY);
+            return true;
+        }
+        if (draggingPreview) {
+            dragPreview(deltaX, deltaY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         draggingBar = false;
+        draggingPreview = false;
         return super.mouseReleased(mouseX, mouseY, button);
     }
     *///?}
@@ -650,28 +787,46 @@ public class ConfigScreen extends Screen {
         canvas.text(text("preview").getString(), box[0], HEADER + 5, WHITE, true);
         String placement = Component.translatable(KEY + "placement", plain(CONFIGS.offsetX.getValue()),
                 plain(CONFIGS.offsetY.getValue()), plain(CONFIGS.size.getValue())).getString();
-        placement = canvas.trim(placement, listX - 8);
-        canvas.text(placement, (listX - canvas.textWidth(placement)) / 2, this.height - FOOTER - 11, GREY, true);
+        placement = canvas.trim(placement, listX - 16);
+        int pillW = canvas.textWidth(placement) + 10;
+        int pillX = (listX - pillW) / 2;
+        int pillY = this.height - FOOTER - 14;
+        canvas.rect(pillX, pillY, pillW, 12, 0x77000000);
+        canvas.text(placement, pillX + 5, pillY + 2, GREY, true);
         if (w < 20 || h < 30) return;
 
-        canvas.rect(box[0], box[1], w, h, 0x66000000);
-        canvas.rect(box[0], box[1], w, 1, LINE);
-        canvas.rect(box[0], box[3] - 1, w, 1, LINE);
-        canvas.rect(box[0], box[1], 1, h, LINE);
-        canvas.rect(box[2] - 1, box[1], 1, h, LINE);
+        boolean hovered = draggingPreview || inPreviewBox(canvas.mouseX(), canvas.mouseY());
+        int border = hovered ? LINE_HOVER : LINE;
+        canvas.rect(box[0], box[1], w, h, hovered ? 0x73000000 : 0x66000000);
+        canvas.rect(box[0], box[1], w, 1, border);
+        canvas.rect(box[0], box[3] - 1, w, 1, border);
+        canvas.rect(box[0], box[1], 1, h, border);
+        canvas.rect(box[2] - 1, box[1], 1, h, border);
+
+        // Subtle viewfinder corner accents matching VisualConfigEditorScreen
+        int arm = 6;
+        int corner = hovered ? WHITE : 0xB0FFFFFF;
+        canvas.rect(box[0], box[1], arm, 1, corner);
+        canvas.rect(box[0], box[1], 1, arm, corner);
+        canvas.rect(box[2] - arm, box[1], arm, 1, corner);
+        canvas.rect(box[2] - 1, box[1], 1, arm, corner);
+        canvas.rect(box[0], box[3] - 1, arm, 1, corner);
+        canvas.rect(box[0], box[3] - arm, 1, arm, corner);
+        canvas.rect(box[2] - arm, box[3] - 1, arm, 1, corner);
+        canvas.rect(box[2] - 1, box[3] - arm, 1, arm, corner);
 
         String note = this.minecraft.level == null ? text("note.no_world").getString()
                 : !CONFIGS.displayPaperDoll.getValue() ? text("note.hidden").getString() : "";
         if (!note.isEmpty()) {
             note = canvas.trim(note, w - 8);
-            canvas.text(note, box[0] + (w - canvas.textWidth(note)) / 2, box[1] + h / 2 - 4, YELLOW, true);
+            canvas.text(note, box[0] + (w - canvas.textWidth(note)) / 2, box[1] + h / 2 - 4, GOLD, true);
             return;
         }
 
-        double sizePx = Math.min((h - 12) / 2.1, (w - 12) / 1.3);
+        double sizePx = Math.min((h - 18) / 2.1, (w - 14) / 1.3);
         double offsetX = CONFIGS.offsetX.getValue(), offsetY = CONFIGS.offsetY.getValue(), size = CONFIGS.size.getValue();
         CONFIGS.offsetX.setValue((box[0] + w / 2.0) / this.width);
-        CONFIGS.offsetY.setValue((box[3] - 6) / (double) this.height);
+        CONFIGS.offsetY.setValue((box[3] - 12) / (double) this.height);
         CONFIGS.size.setValue(sizePx / this.height);
         try {
             paintDoll(canvas);
@@ -680,6 +835,9 @@ public class ConfigScreen extends Screen {
             CONFIGS.offsetY.setValue(offsetY);
             CONFIGS.size.setValue(size);
         }
+
+        String hint = canvas.trim(text("preview_hint").getString(), w - 10);
+        canvas.text(hint, box[0] + (w - canvas.textWidth(hint)) / 2, box[3] - 10, hovered ? GREY : DIM, false);
     }
 
     private void paintDoll(Canvas canvas) {
@@ -697,24 +855,50 @@ public class ConfigScreen extends Screen {
 
     private void paintBase(Canvas canvas) {
         canvas.rect(listX, HEADER, listWidth, listBottom - HEADER, 0xAD000000);
+        canvas.rect(listX, HEADER, 1, listBottom - HEADER, LINE_SOFT);
         canvas.rect(0, 0, this.width, HEADER, 0xC7000000);
         canvas.rect(0, this.height - FOOTER, this.width, FOOTER, 0xC7000000);
         canvas.rect(0, HEADER - 1, this.width, 1, LINE);
         canvas.rect(0, this.height - FOOTER, this.width, 1, LINE);
         String title = this.title.getString();
         canvas.text(title, (this.width - canvas.textWidth(title)) / 2, 8, WHITE, true);
+
+        int modified = countModified();
+        String status = modified > 0
+                ? Component.translatable(KEY + "modified_count", modified).getString()
+                : text("all_default").getString();
+        status = canvas.trim(status, listX - 16);
+        canvas.text(status, (listX - canvas.textWidth(status)) / 2, this.height - 19, modified > 0 ? GOLD : GREY, true);
     }
 
     private void beginList(Canvas canvas) {
         canvas.clip(listX, listTop, listX + listWidth, listBottom);
+        int mx = canvas.mouseX(), my = canvas.mouseY();
+        boolean mouseInViewport = mx >= listX && mx < barX() && my >= listTop && my < listBottom;
         for (Row row : rows) {
             int y = listTop + row.y - scroll;
             if (y + row.height <= listTop || y >= listBottom) continue;
             if (row.section) {
-                canvas.text(row.label, rowX() + (rowWidth() - canvas.textWidth(row.label)) / 2, y + 7, YELLOW, true);
+                canvas.rect(listX + 2, y + 2, listWidth - 10, row.height - 4, SECTION_BG);
+                int textW = canvas.textWidth(row.label);
+                int textX = rowX() + (rowWidth() - textW) / 2;
+                int midY = y + row.height / 2;
+                if (textX - 6 > rowX()) {
+                    canvas.rect(rowX(), midY, textX - rowX() - 6, 1, LINE_SOFT);
+                    int rightStart = textX + textW + 6;
+                    canvas.rect(rightStart, midY, rowX() + rowWidth() - rightStart, 1, LINE_SOFT);
+                }
+                canvas.text(row.label, textX, y + 6, GOLD, true);
             } else if (row.labelled || !row.widgets.isEmpty()) {
+                boolean enabled = row.enabled.getAsBoolean();
+                if (mouseInViewport && my >= y && my < y + row.height) {
+                    canvas.rect(listX + 2, y, listWidth - 10, row.height - 1, ROW_HOVER);
+                }
+                if (enabled && row.changed.getAsBoolean()) {
+                    canvas.rect(listX + 2, y + 2, 2, row.height - 5, GOLD);
+                }
                 String label = canvas.trim(row.label, (row.labelled ? controlX() : rowX() + rowWidth()) - rowX() - 6);
-                canvas.text(label, rowX() + 2, y + 6, row.enabled.getAsBoolean() ? WHITE : DIM, true);
+                canvas.text(label, rowX() + 2, y + 6, enabled ? WHITE : DIM, true);
             }
         }
     }
@@ -731,13 +915,17 @@ public class ConfigScreen extends Screen {
             canvas.text(none, listX + (listWidth - canvas.textWidth(none)) / 2, listTop + 20, GREY, true);
         }
         if (scroll > 0) {
-            for (int i = 0; i < 4; i++) canvas.rect(listX, listTop + i, listWidth - 7, 1, (0x80 - i * 0x1E) << 24);
+            for (int i = 0; i < 4; i++) canvas.rect(listX + 1, listTop + i, listWidth - 8, 1, (0x80 - i * 0x1E) << 24);
+        }
+        if (scroll < maxScroll()) {
+            for (int i = 0; i < 4; i++) canvas.rect(listX + 1, listBottom - 1 - i, listWidth - 8, 1, (0x80 - i * 0x1E) << 24);
         }
         if (maxScroll() > 0) {
             int barX = barX();
-            canvas.rect(barX, listTop, 6, listBottom - listTop, 0xFF000000);
-            canvas.rect(barX, knobY(), 6, knobHeight(), 0xFF808080);
-            canvas.rect(barX, knobY(), 5, knobHeight() - 1, 0xFFC0C0C0);
+            boolean barHot = draggingBar || overBar(canvas.mouseX(), canvas.mouseY());
+            canvas.rect(barX, listTop, 6, listBottom - listTop, 0x66000000);
+            canvas.rect(barX, knobY(), 6, knobHeight(), barHot ? 0xFFA0A0A0 : 0xFF707070);
+            canvas.rect(barX, knobY(), 5, knobHeight() - 1, barHot ? 0xFFE6E6E6 : 0xFFB8B8B8);
         }
     }
 
@@ -837,6 +1025,46 @@ public class ConfigScreen extends Screen {
     public void onClose() {
         open(lastScreen);
         save();
+    }
+
+    /**
+     * Invisible hover region over each option's text label so tooltips appear across the whole row,
+     * not only when hovering the control on the right. Never captures clicks or focus.
+     */
+    private static final class LabelArea extends AbstractWidget {
+        LabelArea(int x, int y, int width, int height) {
+            super(x, y, width, height, Component.empty());
+        }
+
+        //? if >=26.4 {
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        }
+        //?} else if >=26.1 {
+        /*@Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        }
+        *///?} else {
+        /*@Override
+        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        }
+        *///?}
+
+        //? if >=1.21.10 {
+        @Override
+        public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+            return false;
+        }
+        //?} else {
+        /*@Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            return false;
+        }
+        *///?}
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+        }
     }
 
     private static class TextBox extends EditBox implements Retextured {

@@ -100,6 +100,18 @@ public class VisualConfigEditorScreen extends Screen {
         /*paperDollRenderer.extractPaperdoll(graphics, a);
         *///?}
         paintFrame(new Canvas(graphics), mouseX, mouseY);
+        paintHint(new Canvas(graphics));
+    }
+
+    private void paintHint(Canvas canvas) {
+        String hint = Component.translatable("config.%s.editor.hint".formatted(AyamePaperDoll.MOD_ID)).getString();
+        int hintW = canvas.textWidth(hint) + 12;
+        int hintX = (this.width - hintW) / 2;
+        int hintY = 6;
+        canvas.rect(hintX, hintY, hintW, 14, 0xB4000000);
+        canvas.rect(hintX, hintY, hintW, 1, FRAME);
+        canvas.rect(hintX, hintY + 13, hintW, 1, FRAME);
+        canvas.text(hint, hintX + 6, hintY + 3, 0xFFE8E8E8, true);
     }
 
     /**
@@ -148,21 +160,14 @@ public class VisualConfigEditorScreen extends Screen {
 
     @Override
     public void onClose() {
-        // 通过构造新配置屏幕刷新设置中的值
-        if (lastScreen instanceof ConfigScreen configScreen) {
-            configScreen.onClose();
-            //? if >=26.2 {
-            this.minecraft.gui.setScreen(new ConfigScreen(lastScreen, CONFIGS.getOptions()));
-            //?} else {
-            /*this.minecraft.setScreen(new ConfigScreen(lastScreen, CONFIGS.getOptions()));
-            *///?}
-        } else {
-            //? if >=26.2 {
-            this.minecraft.gui.setScreen(lastScreen);
-            //?} else {
-            /*this.minecraft.setScreen(lastScreen);
-            *///?}
-        }
+        AyamePaperDoll.CONFIG_PERSISTENCE.save(CONFIGS.getOptions());
+        // Preserve the existing ConfigScreen instance (search query & scroll position);
+        // Minecraft re-invokes init() when re-opening it, which refreshes all widget values.
+        //? if >=26.2 {
+        this.minecraft.gui.setScreen(lastScreen);
+        //?} else {
+        /*this.minecraft.setScreen(lastScreen);
+        *///?}
     }
 
     @Override
@@ -178,12 +183,12 @@ public class VisualConfigEditorScreen extends Screen {
         //?} else {
         /*if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
         *///?}
-            final double newOffsetX = CONFIGS.offsetX.getValue() + (deltaX * 0.0015);
-            final double newOffsetY = CONFIGS.offsetY.getValue() + (deltaY * 0.0015);
-            if (newOffsetX < CONFIGS.offsetX.getMax() && newOffsetY > CONFIGS.offsetY.getMin()) {
+            if (this.width > 0 && this.height > 0) {
+                double newOffsetX = Math.clamp(CONFIGS.offsetX.getValue() + (deltaX / this.width),
+                        CONFIGS.offsetX.getMin(), CONFIGS.offsetX.getMax());
+                double newOffsetY = Math.clamp(CONFIGS.offsetY.getValue() + (deltaY / this.height),
+                        CONFIGS.offsetY.getMin(), CONFIGS.offsetY.getMax());
                 CONFIGS.offsetX.setValue(newOffsetX);
-            }
-            if (newOffsetY < CONFIGS.offsetY.getMax() && newOffsetX > CONFIGS.offsetX.getMin()) {
                 CONFIGS.offsetY.setValue(newOffsetY);
             }
             onDrag = true;
@@ -193,10 +198,9 @@ public class VisualConfigEditorScreen extends Screen {
         //?} else {
         /*if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
         *///?}
-            final double newRotationY = CONFIGS.rotationY.getValue() + deltaX;
-            if (newRotationY < CONFIGS.rotationY.getMax() && newRotationY > CONFIGS.rotationY.getMin()) {
-                CONFIGS.rotationY.setValue(newRotationY);
-            }
+            double newRotationY = Math.clamp(CONFIGS.rotationY.getValue() + deltaX,
+                    CONFIGS.rotationY.getMin(), CONFIGS.rotationY.getMax());
+            CONFIGS.rotationY.setValue(newRotationY);
             onDrag = true;
         }
         return onDrag;
@@ -205,10 +209,9 @@ public class VisualConfigEditorScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (scrollY != 0) {
-            final double newSize = CONFIGS.size.getValue() + (scrollY / 80);
-            if (newSize < CONFIGS.size.getMax() && newSize > CONFIGS.size.getMin()) {
-                CONFIGS.size.setValue(newSize);
-            }
+            double newSize = Math.clamp(CONFIGS.size.getValue() + (scrollY / 80.0),
+                    CONFIGS.size.getMin(), CONFIGS.size.getMax());
+            CONFIGS.size.setValue(newSize);
             return true;
         }
         return false;

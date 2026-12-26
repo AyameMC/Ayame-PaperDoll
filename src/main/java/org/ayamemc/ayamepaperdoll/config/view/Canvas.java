@@ -33,11 +33,19 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * screen itself stays the same on every Minecraft version.
  */
 public final class Canvas {
+    private final int mouseX;
+    private final int mouseY;
     //? if >=26.1 {
     private final GuiGraphicsExtractor ctx;
 
     public Canvas(GuiGraphicsExtractor ctx) {
+        this(ctx, -1, -1);
+    }
+
+    public Canvas(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
         this.ctx = ctx;
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
     }
 
     public GuiGraphicsExtractor graphics() {
@@ -47,13 +55,27 @@ public final class Canvas {
     /*private final GuiGraphics ctx;
 
     public Canvas(GuiGraphics ctx) {
+        this(ctx, -1, -1);
+    }
+
+    public Canvas(GuiGraphics ctx, int mouseX, int mouseY) {
         this.ctx = ctx;
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
     }
 
     public GuiGraphics graphics() {
         return ctx;
     }
     *///?}
+
+    public int mouseX() {
+        return mouseX;
+    }
+
+    public int mouseY() {
+        return mouseY;
+    }
 
     private static Font font() {
         return Minecraft.getInstance().font;
