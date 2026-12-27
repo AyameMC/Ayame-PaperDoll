@@ -15,8 +15,9 @@
 
 A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with an in-game visual editor, smooth rotation lock, armor hiding, **19 built-in languages**, and **zero extra library dependencies**.
 
-> **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
-> 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
+<p align="center">
+  <img src="docs/assets/editor_demo.webp" alt="Visual Editor Demo" width="100%">
+</p>
 
 ## Features
 
@@ -32,16 +33,31 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-gam
 
 Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** (or bind a key in Controls).
 
-## Screenshots
+## Screenshots & Demos
 
-> **[实机素材占位 2 — 游戏内默认 HUD 截图]**
-> 建议白天开阔风景截图：展示屏幕左上角默认样式纸娃娃（手持武器/灯笼、带披风或骑乘载具效果更佳）。
+### Armor Hiding, Smooth Fade & Third-Person Auto-Hide
 
-> **[实机素材占位 3 — 分栏实时配置界面截图（英文界面）]**
-> 展示新版分栏配置界面：左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
+<p align="center">
+  <img src="docs/assets/features_demo.webp" alt="Armor Display, Smooth Show/Hide Animation & Third-Person Auto-Hide" width="100%">
+</p>
 
-> **[实机素材占位 4 — 推荐：左下/右下角主播 & VTuber 半身像实机图]**
-> 推荐用左下/右下预设放大角色（搭配 *Fresh Moves* 表情包或手持道具效果极佳），直观展示海外爆火的「游戏内 MC 虚拟主播 / 主播摄像头」玩法。
+### Default In-Game HUD (with Mounts)
+
+<p align="center">
+  <img src="docs/assets/hud_default.webp" alt="Default PaperDoll HUD with Mount" width="100%">
+</p>
+
+### Split-Pane Live Config Screen
+
+<p align="center">
+  <img src="docs/assets/config_en.webp" alt="Split-Pane Config Screen" width="100%">
+</p>
+
+### Streamer / VTuber Corner Facecam
+
+<p align="center">
+  <img src="docs/assets/vtuber_facecam.webp" alt="Streamer / VTuber Facecam Preset" width="100%">
+</p>
 
 <details>
 <summary><b>Modpack Compatibility & Requirements</b></summary>

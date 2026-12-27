@@ -1,13 +1,17 @@
-# Ayame PaperDoll — 四端介绍页发布套件（无硬编码 MC 版本号）
+# Ayame PaperDoll — 四端介绍页发布套件（全实机素材版）
 
-## 配套静态图（已生成，位于 `docs/assets/`）
+## 配套素材（位于 `docs/assets/`）
 
 | 文件 | 适用平台 | 说明 |
 |---|---|---|
-| `docs/assets/banner.png` | GitHub `README.md` / Modrinth / CurseForge | 英文像素风头图（不含 MC 版本号，永久免改） |
-| `docs/assets/editor_controls.png` | GitHub `README.md` / Modrinth / CurseForge | 英文可视化编辑器操作图卡 |
-| `docs/assets/banner_cn.png` | GitHub `README_zh.md` / MC百科 | 中文像素风头图（不含 MC 版本号，永久免改） |
-| `docs/assets/editor_controls_cn.png` | GitHub `README_zh.md` / MC百科 | 中文可视化编辑器操作图卡 |
+| `docs/assets/editor_demo.webp` | 全平台 | 6 秒可视化编辑器实机动图（拖拽移动 / 缩放 / 360° 旋转） |
+| `docs/assets/features_demo.webp` | 全平台 | 7 秒特色功能实机动图（隐藏头盔露脸 / 丝滑淡入淡出 / 第三人称自动隐藏） |
+| `docs/assets/hud_default.webp` | 全平台 | 樱花林白天默认左上角纸娃娃（含骑马同步渲染） |
+| `docs/assets/config_en.webp` | Modrinth / CurseForge / `README.md` | 英文分栏实时预览配置界面 |
+| `docs/assets/config_zh.webp` | MC百科 / `README_zh.md` | 中文分栏实时预览配置界面 |
+| `docs/assets/vtuber_facecam.webp` | 全平台 | 左下角大号主播 / VTuber 半身像实机图 |
+| `docs/assets/banner.png` / `banner_cn.png` | GitHub / CurseForge / MC百科 | 像素风头图（Modrinth 建议仅用上方纯实机素材以彻底规避 AI 规则灰色地带） |
+| `docs/assets/editor_controls.png` / `_cn.png` | GitHub / CurseForge / MC百科 | 可视化编辑器快捷操作图卡 |
 
 ---
 
@@ -20,15 +24,12 @@
 
 ---
 
-## 2. Modrinth / CurseForge 正文（EN）
+## 2. Modrinth 正文（EN — 100% 纯实机素材，完全符合 Section 6.1 & 6.2）
 
 ```markdown
-![Ayame PaperDoll](替换为上传后的 banner.png 链接)
+![Visual Editor Demo](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/editor_demo.webp)
 
 A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with an in-game visual editor, smooth rotation lock, armor hiding, **19 built-in languages**, and **zero extra library dependencies**.
-
-> **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
-> 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
 
 ## Features
 
@@ -38,20 +39,21 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-gam
 - **Smart Visibility & Smooth Transitions** — Optional smooth fade/slide show-hide animations, Bedrock-style action-only or idle auto-hide, spectator following, and auto-hide in third person or on F3/GUIs.
 - **Lightweight, Multilingual & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **19 languages built in**, **LGPL-3.0-or-later**.
 
-![Visual Editor Controls](替换为上传后的 editor_controls.png 链接)
-
 Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** (or bind a key in Controls).
 
-## Screenshots
+## Screenshots & Demos
 
-> **[实机素材占位 2 — 游戏内默认 HUD 截图]**
-> 白天开阔风景，展示左上角默认纸娃娃（手持武器/灯笼、带披风或骑乘载具效果更佳）。
+### Armor Hiding, Smooth Fade & Third-Person Auto-Hide
+![Armor Display, Smooth Show/Hide & Third-Person Auto-Hide](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/features_demo.webp)
 
-> **[实机素材占位 3 — 分栏实时配置界面截图（英文界面）]**
-> 左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
+### Default In-Game HUD (with Mounts)
+![Default PaperDoll HUD with Mount](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/hud_default.webp)
 
-> **[实机素材占位 4 — 推荐：左下/右下角主播 & VTuber 半身像实机图]**
-> 推荐用左下/右下预设放大角色（搭配 *Fresh Moves* 表情包或手持道具效果极佳），直观展示「游戏内 MC 虚拟主播 / 主播摄像头」玩法。
+### Split-Pane Live Config Screen
+![Split-Pane Config Screen](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/config_en.webp)
+
+### Streamer / VTuber Corner Facecam
+![Streamer / VTuber Facecam Preset](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/vtuber_facecam.webp)
 
 <details>
 <summary><b>Modpack Compatibility & Requirements</b></summary>
@@ -74,20 +76,77 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 
 ## AI Disclosure
 
+The original upstream project (**Extra Player Renderer** by LucunJi) does not contain AI-generated content. In **Ayame PaperDoll** (including UI/rendering improvements incorporated from **Kartoneks-PaperDoll**), generative AI has been used to assist with recent feature and UI implementations, additional non-English/non-Chinese translations (added in v5.2.0), and project documentation wording; all code changes are reviewed and tested by the maintainer. No AI-generated images or artwork are used.
+```
+
+---
+
+## 3. CurseForge 正文（EN — 站内依赖链接 + 无折叠标签）
+
+```markdown
+![Ayame PaperDoll](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/banner.png)
+
+A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with an in-game visual editor, smooth rotation lock, armor hiding, **19 built-in languages**, and **zero extra library dependencies**.
+
+![Visual Editor Demo](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/editor_demo.webp)
+
+## Features
+
+- **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
+- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock modes with independent pitch/yaw limits).
+- **Live Preview & Streamer / VTuber Ready** — Searchable split-pane settings with corner & bottom facecam presets, **Armor Display** toggle (*Show All / Hide Helmet / Hide All* on the paper doll only so your face/skin stays visible), custom lighting angles, and smooth pairing with animation packs like *Fresh Moves* & *EMF*.
+- **Smart Visibility & Smooth Transitions** — Optional smooth fade/slide show-hide animations, Bedrock-style action-only or idle auto-hide, spectator following, and auto-hide in third person or on F3/GUIs.
+- **Lightweight, Multilingual & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **19 languages built in**, **LGPL-3.0-or-later**.
+
+![Visual Editor Controls](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/editor_controls.png)
+
+Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** (or bind a key in Controls).
+
+## Screenshots & Demos
+
+### Armor Hiding, Smooth Fade & Third-Person Auto-Hide
+![Armor Display, Smooth Show/Hide & Third-Person Auto-Hide](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/features_demo.webp)
+
+### Default In-Game HUD (with Mounts)
+![Default PaperDoll HUD with Mount](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/hud_default.webp)
+
+### Split-Pane Live Config Screen
+![Split-Pane Config Screen](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/config_en.webp)
+
+### Streamer / VTuber Corner Facecam
+![Streamer / VTuber Facecam Preset](https://raw.githubusercontent.com/AyameMC/Ayame-PaperDoll/stonecutter/docs/assets/vtuber_facecam.webp)
+
+## Modpack Compatibility & Requirements
+
+- **Environment:** Client-side only (no server installation needed).
+- **Dependencies:** NeoForge: none · Fabric: [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) ([Mod Menu](https://www.curseforge.com/minecraft/mc-mods/modmenu) optional).
+- **Create:** Contraptions & seats are excluded by default via the configurable wildcard Vehicle Blacklist.
+- **ImmediatelyFast:** Works cleanly (including Mirrored mode).
+- **Tweakeroo:** Hides your own nametag during Freecam.
+- **Entity Model Features (EMF):** Use EMF `3.3.13+` (`1.21.1`) or `3.3.10+` (`1.21.2+`) with animation packs like *Fresh Moves* and *Fresh Animations*.
+
+## Credits & License
+
+- Forked from [Extra Player Renderer](https://www.curseforge.com/minecraft/mc-mods/extra-player-renderer) by **LucunJi** (LGPL-3.0).
+- Incorporates UI, idle-hide, and rendering improvements from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by **Kartonek** (`Kartonekk`, LGPL-3.0).
+- Multi-version ports and rendering fixes contributed by **LightgraycaAT**.
+- Licensed under **LGPL-3.0-or-later**.
+
+## AI Disclosure
+
 The original upstream project (**Extra Player Renderer** by LucunJi) does not contain AI-generated content. In **Ayame PaperDoll** (including UI/rendering improvements incorporated from **Kartoneks-PaperDoll**), generative AI has been used to assist with recent feature and UI implementations, additional non-English/non-Chinese translations (added in v5.2.0), and project documentation wording; all code changes are reviewed and tested by the maintainer. No AI-generated artwork or deceptive showcase images are used.
 ```
 
 ---
 
-## 3. MC百科 正文（CN）
+## 4. MC百科 正文（CN）
 
 ```markdown
 ![Ayame 纸娃娃](替换为上传后的 banner_cn.png)
 
 **Ayame 纸娃娃（Ayame PaperDoll）** 是一款仅需客户端安装的**基岩版风格纸娃娃模组**（也可直接作为**游戏内 MC 虚拟主播 / 主播摄像头**），支持 **Fabric** 与 **NeoForge** —— 内置可视化编辑器、平滑锁定、盔甲隐藏与 **19 种语言**，**零额外前置库**。
 
-> **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
-> 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
+![可视化编辑器实机演示](替换为上传后的 editor_demo.webp)
 
 ### 核心特点
 
@@ -101,16 +160,19 @@ The original upstream project (**Extra Player Renderer** by LucunJi) does not co
 
 按 **`F8`** 快速开关纸娃娃；可通过 **Mod Menu / 模组列表** 或在按键设置中绑定快捷键打开配置界面。
 
-### 实机截图
+### 实机演示与截图
 
-> **[实机素材占位 2 — 游戏内默认 HUD 截图]**
-> 白天开阔风景，展示左上角默认纸娃娃（手持武器/灯笼、带披风或骑乘载具效果更佳）。
+**盔甲隐藏 · 丝滑淡入淡出 · 第三人称自动隐藏**
+![隐藏头盔、丝滑显隐动画与第三人称自动隐藏](替换为上传后的 features_demo.webp)
 
-> **[实机素材占位 3 — 分栏实时配置界面截图（中文界面）]**
-> 左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
+**默认游戏内 HUD（含坐骑同步渲染）**
+![默认纸娃娃 HUD（含坐骑）](替换为上传后的 hud_default.webp)
 
-> **[实机素材占位 4 — 推荐：左下/右下角主播 & VTuber 半身像实机图]**
-> 推荐用左下/右下预设放大角色（搭配 *Fresh Moves* 表情包或手持道具效果极佳），直观展示「游戏内 MC 虚拟主播 / 主播摄像头」玩法。
+**分栏实时配置界面**
+![分栏实时配置界面](替换为上传后的 config_zh.webp)
+
+**主播 / 虚拟主播左下角半身像预设**
+![左下角主播与虚拟主播半身像预设](替换为上传后的 vtuber_facecam.webp)
 
 ### 兼容性参考
 
@@ -122,8 +184,4 @@ The original upstream project (**Extra Player Renderer** by LucunJi) does not co
 
 - 分支自 **LucunJi** 的 **[EPR] 额外玩家渲染**（LGPL-3.0）；吸收了 **Kartonek**（[Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll)，LGPL-3.0）的界面与渲染改进；感谢 **`LightgraycaAT`** 长期贡献多版本移植与渲染修复。
 - 遵循 **LGPL-3.0-or-later** 开源协议。
-
-### AI 使用说明
-
-原上游项目（**LucunJi** 的 **Extra Player Renderer**）不含 AI 生成内容。在 **Ayame PaperDoll** 中（包括合入自 **Kartoneks-PaperDoll** 的界面与渲染改进），生成式 AI 曾用于辅助近期部分功能与界面实现、新增的 16 种非中/英文语言翻译（`v5.2.0`）以及文档文案润色；所有代码改动均由维护者人工审核与实机测试，且未使用任何 AI 生成美术素材或误导性展示图。
 ```
