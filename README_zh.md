@@ -23,13 +23,10 @@
 
 - **游戏内可视化编辑器** — 左键拖动移动，拖四角括号或滚轮缩放，右键拖动旋转，按 `R` 重置位置。
 - **平滑旋转锁定** — 随转身自然跟随并平滑回正（另含锁定、解锁模式，支持独立抬头/低头角度限位）。
-- **实时预览 · 主播 / VTuber 友好** — 分栏实时 3D 预览与搜索设置，内置角落小人与左下/右下主播半身像预设、**盔甲显示控制**（仅在纸娃娃上选择「全部显示 / 隐藏头盔 / 隐藏全部」，不摘装备也能露出皮肤与表情）、精准数值输入及自定义打光，搭配 *Fresh Moves* / *EMF* 等表情动画包即可当成游戏内虚拟主播。
+- **实时预览 · 主播 / VTuber 友好** — 分栏实时 3D 预览与搜索设置，内置角落小人与左下/右下主播半身像预设、**盔甲显示控制**（仅在纸娃娃上选择「全部显示 / 隐藏头盔 / 隐藏全部」，不摘装备也能露出皮肤与表情）、精准数值输入及自定义打光，搭配 *Fresh Moves* / *Fresh Animations* 等表情动画包即可当成游戏内虚拟主播。
 - **智能显隐与平滑动画** — 支持平滑淡入淡出过渡动画、基岩风动作触发/闲置自动隐藏、旁观目标跟随、自定义玩家名，以及第三人称或 F3/界面下自动隐藏。
 - **轻量、多语言且真开源** — 仅客户端安装，**NeoForge 无任何前置 · Fabric 仅需 Fabric API**，内置 **19 种语言**，遵循 **LGPL-3.0-or-later** 开源协议。
 
-<p align="center">
-  <img src="docs/assets/editor_controls_cn.png" alt="可视化编辑器快捷操作" width="100%">
-</p>
 
 按 **`F8`** 快速开关纸娃娃；可通过 **Mod Menu / 模组列表** 或在按键设置中绑定快捷键打开配置界面。
 
@@ -73,8 +70,8 @@
 
 ## 致谢与开源协议
 
-- 分支自 **LucunJi** 的 **[EPR] 额外玩家渲染**（[Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer)，LGPL-3.0）。
-- 吸收了 **Kartonek（`Kartonekk`）** 的 [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll)（LGPL-3.0）中的分栏界面、空闲隐藏与渲染改进。
+- 分支自 **LucunJi** 的 **[EPR] 额外玩家渲染**（[Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer)，LGPL-3.0-or-later）。
+- 吸收了 **Kartonek（`Kartonekk`）** 的 [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll)（LGPL-3.0-or-later）中的分栏界面、空闲隐藏与渲染改进。
 - 感谢 **`LightgraycaAT`** 长期贡献多版本移植与渲染修复。
 - 本模组遵循 **LGPL-3.0-or-later** 开源协议（[COPYING.LESSER](COPYING.LESSER)、[COPYING](COPYING)）。
 
