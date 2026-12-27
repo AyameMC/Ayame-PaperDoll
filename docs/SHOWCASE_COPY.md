@@ -14,9 +14,9 @@
 ## 1. 搜索卡片摘要（Summary）
 
 - **Modrinth / CurseForge (EN)**:
-  > Standalone Bedrock-style Paper Doll HUD & in-game VTuber/streamer facecam — visual drag/resize editor, smooth rotation lock, and zero extra library deps.
+  > Standalone Bedrock-style Paper Doll HUD & in-game VTuber/streamer facecam — visual drag/resize editor, smooth rotation lock, armor hiding, 19 languages, zero extra deps.
 - **MC百科 (CN)**:
-  > 基岩版风格纸娃娃与游戏内主播/VTuber摄像头模组：内置拖拽缩放编辑器、平滑锁定与平滑显隐动画，零额外前置库，支持 Fabric 与 NeoForge。
+  > 基岩版风格纸娃娃与游戏内主播/VTuber摄像头模组：内置拖拽缩放编辑器、平滑锁定、平滑显隐、盔甲隐藏与 19 种语言，零额外前置库，支持 Fabric 与 NeoForge。
 
 ---
 
@@ -25,7 +25,7 @@
 ```markdown
 ![Ayame PaperDoll](替换为上传后的 banner.png 链接)
 
-A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with a visual editor, smooth rotation lock, and **zero extra library dependencies**.
+A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with an in-game visual editor, smooth rotation lock, armor hiding, **19 built-in languages**, and **zero extra library dependencies**.
 
 > **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
 > 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
@@ -33,10 +33,10 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-gam
 ## Features
 
 - **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
-- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock, with independent pitch/yaw limits).
-- **Live Preview & Streamer / VTuber Ready** — Searchable split-pane settings with corner & bottom facecam presets, custom lighting angles, and smooth pairing with animation packs like *Fresh Moves* & *EMF*.
+- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock modes with independent pitch/yaw limits).
+- **Live Preview & Streamer / VTuber Ready** — Searchable split-pane settings with corner & bottom facecam presets, **Armor Display** toggle (*Show All / Hide Helmet / Hide All* on the paper doll only so your face/skin stays visible), custom lighting angles, and smooth pairing with animation packs like *Fresh Moves* & *EMF*.
 - **Smart Visibility & Smooth Transitions** — Optional smooth fade/slide show-hide animations, Bedrock-style action-only or idle auto-hide, spectator following, and auto-hide in third person or on F3/GUIs.
-- **Lightweight & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **LGPL-3.0-or-later**.
+- **Lightweight, Multilingual & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **19 languages built in**, **LGPL-3.0-or-later**.
 
 ![Visual Editor Controls](替换为上传后的 editor_controls.png 链接)
 
@@ -71,6 +71,10 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 - Incorporates UI, idle-hide, and rendering improvements from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by **Kartonek** (`Kartonekk`, LGPL-3.0).
 - Multi-version ports and rendering fixes contributed by **LightgraycaAT**.
 - Licensed under **LGPL-3.0-or-later**.
+
+## AI Disclosure
+
+The original upstream project (**Extra Player Renderer** by LucunJi) does not contain AI-generated content. In **Ayame PaperDoll** (including UI/rendering improvements incorporated from **Kartoneks-PaperDoll**), generative AI has been used to assist with recent feature and UI implementations, additional non-English/non-Chinese translations (added in v5.2.0), and project documentation wording; all code changes are reviewed and tested by the maintainer. No AI-generated artwork or deceptive showcase images are used.
 ```
 
 ---
@@ -80,7 +84,7 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 ```markdown
 ![Ayame 纸娃娃](替换为上传后的 banner_cn.png)
 
-**Ayame 纸娃娃（Ayame PaperDoll）** 是一款仅需客户端安装的**基岩版风格纸娃娃模组**（也可直接作为**游戏内 MC 虚拟主播 / 主播摄像头**），支持 **Fabric** 与 **NeoForge** —— 内置可视化编辑器与平滑锁定，**零额外前置库**。
+**Ayame 纸娃娃（Ayame PaperDoll）** 是一款仅需客户端安装的**基岩版风格纸娃娃模组**（也可直接作为**游戏内 MC 虚拟主播 / 主播摄像头**），支持 **Fabric** 与 **NeoForge** —— 内置可视化编辑器、平滑锁定、盔甲隐藏与 **19 种语言**，**零额外前置库**。
 
 > **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
 > 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
@@ -89,9 +93,9 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 
 - **游戏内可视化编辑器** — 左键拖动移动，拖四角括号或滚轮缩放，右键拖动旋转，按 `R` 重置位置。
 - **平滑旋转锁定** — 随转身自然跟随并平滑回正（另含锁定、解锁模式，支持独立抬头/低头角度限位）。
-- **实时预览 · 主播 / VTuber 友好** — 分栏实时 3D 预览与搜索设置，内置角落小人与左下/右下主播半身像预设、精准数值输入及自定义打光，搭配 *Fresh Moves* / *EMF* 等表情动画包即可当成游戏内虚拟主播。
+- **实时预览 · 主播 / VTuber 友好** — 分栏实时 3D 预览与搜索设置，内置角落小人与左下/右下主播半身像预设、**盔甲显示控制**（仅在纸娃娃上选择「全部显示 / 隐藏头盔 / 隐藏全部」，不摘装备也能露出皮肤与表情）、精准数值输入及自定义打光，搭配 *Fresh Moves* / *EMF* 等表情动画包即可当成游戏内虚拟主播。
 - **智能显隐与平滑动画** — 支持平滑淡入淡出过渡动画、基岩风动作触发/闲置自动隐藏、旁观目标跟随、自定义玩家名，以及第三人称或 F3/界面下自动隐藏。
-- **轻量且真开源** — 仅客户端安装，**NeoForge 无任何前置 · Fabric 仅需 Fabric API**，遵循 **LGPL-3.0-or-later** 开源协议。
+- **轻量、多语言且真开源** — 仅客户端安装，**NeoForge 无任何前置 · Fabric 仅需 Fabric API**，内置 **19 种语言**，遵循 **LGPL-3.0-or-later** 开源协议。
 
 ![可视化编辑器快捷操作](替换为上传后的 editor_controls_cn.png)
 
@@ -118,4 +122,8 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 
 - 分支自 **LucunJi** 的 **[EPR] 额外玩家渲染**（LGPL-3.0）；吸收了 **Kartonek**（[Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll)，LGPL-3.0）的界面与渲染改进；感谢 **`LightgraycaAT`** 长期贡献多版本移植与渲染修复。
 - 遵循 **LGPL-3.0-or-later** 开源协议。
+
+### AI 使用说明
+
+原上游项目（**LucunJi** 的 **Extra Player Renderer**）不含 AI 生成内容。在 **Ayame PaperDoll** 中（包括合入自 **Kartoneks-PaperDoll** 的界面与渲染改进），生成式 AI 曾用于辅助近期部分功能与界面实现、新增的 16 种非中/英文语言翻译（`v5.2.0`）以及文档文案润色；所有代码改动均由维护者人工审核与实机测试，且未使用任何 AI 生成美术素材或误导性展示图。
 ```

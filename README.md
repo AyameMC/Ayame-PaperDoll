@@ -13,7 +13,7 @@
   <a href="COPYING.LESSER"><img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--or--later-lightgrey"></a>
 </p>
 
-A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with a visual editor, smooth rotation lock, and **zero extra library dependencies**.
+A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with an in-game visual editor, smooth rotation lock, armor hiding, **19 built-in languages**, and **zero extra library dependencies**.
 
 > **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
 > 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
@@ -21,10 +21,10 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-gam
 ## Features
 
 - **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
-- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock, with independent pitch/yaw limits).
-- **Live Preview & Streamer / VTuber Ready** — Searchable split-pane settings with corner & bottom facecam presets, custom lighting angles, and smooth pairing with animation packs like *Fresh Moves* & *EMF*.
+- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock modes with independent pitch/yaw limits).
+- **Live Preview & Streamer / VTuber Ready** — Searchable split-pane settings with corner & bottom facecam presets, **Armor Display** toggle (*Show All / Hide Helmet / Hide All* on the paper doll only so your face/skin stays visible), custom lighting angles, and smooth pairing with animation packs like *Fresh Moves* & *EMF*.
 - **Smart Visibility & Smooth Transitions** — Optional smooth fade/slide show-hide animations, Bedrock-style action-only or idle auto-hide, spectator following, and auto-hide in third person or on F3/GUIs.
-- **Lightweight & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **LGPL-3.0-or-later**.
+- **Lightweight, Multilingual & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **19 languages built in**, **LGPL-3.0-or-later**.
 
 <p align="center">
   <img src="docs/assets/editor_controls.png" alt="Visual Editor Controls" width="100%">
@@ -61,3 +61,7 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 - Incorporates UI, idle-hide, and rendering improvements from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by **Kartonek** (`Kartonekk`, LGPL-3.0).
 - Multi-version ports and rendering fixes contributed by **LightgraycaAT**.
 - Licensed under **LGPL-3.0-or-later** ([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)).
+
+## AI Disclosure
+
+The original upstream project (**Extra Player Renderer** by LucunJi) does not contain AI-generated content. In **Ayame PaperDoll** (including UI/rendering improvements incorporated from **Kartoneks-PaperDoll**), generative AI has been used to assist with recent feature and UI implementations, additional non-English/non-Chinese translations (added in v5.2.0), and project documentation wording; all code changes are reviewed and tested by the maintainer. No AI-generated artwork or deceptive showcase images are used.
