@@ -41,10 +41,15 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.world.entity.vehicle.Boat;
 import org.joml.Matrix4fStack;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
+import java.util.function.Consumer;
+*///?}
+//? if >=1.21.4 && <1.21.8 {
+/*import net.minecraft.world.entity.vehicle.AbstractBoat;
+*///?} else if <1.21.4 {
+/*import net.minecraft.world.entity.vehicle.Boat;
 *///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -339,6 +344,7 @@ public class PaperDollRenderer {
         double basePosY = CONFIGS.offsetY.getValue() * scaledHeight;
         double renderPosX = computeSlidePosX(basePosX, sizePx, scaledWidth, visibility);
         double renderPosY = computeSlidePosY(basePosY, sizePx, scaledHeight, visibility);
+        double lightDegree = CONFIGS.lightDegree.getValue();
 
         DataBackup<LivingEntity> vehicleBackup = null;
         DataBackup<Player> cloakBackup = null;
@@ -347,6 +353,33 @@ public class PaperDollRenderer {
             cloakBackup.save();
             rotatePlayerCloak(player, bodyYawShift);
         }
+
+        Entity renderVehicle = null;
+        Vector3f vehicleOffset = null;
+        if (CONFIGS.renderVehicle.getValue() && poseOffsetMethod != Configs.PoseOffsetMethod.FORCE_STANDING && targetEntity.isPassenger()) {
+            var vehicle = targetEntity.getVehicle();
+            if (vehicle != null && !isVehicleBlacklisted(vehicle)) {
+                var yawLerped = vehicle.getViewYRot(partialTicks);
+
+                if (vehicle instanceof LivingEntity livingVehicle) {
+                    vehicleBackup = new DataBackup<>(livingVehicle, LIVINGENTITY_BACKUP_ENTRIES);
+                    vehicleBackup.save();
+                    transformEntity(livingVehicle, partialTicks, false);
+                } else if (shouldLockRotationYaw()) {
+                    vehicleYawBackup = new DataBackup<>(vehicle, VEHICLE_YAW_BACKUP_ENTRIES);
+                    vehicleYawBackup.save();
+                    vehicle.setYRot(vehicle.getYRot() + bodyYawShift);
+                    vehicle.yRotO += bodyYawShift;
+                }
+
+                renderVehicle = vehicle;
+                vehicleOffset = vehicle.getPosition(partialTicks).subtract(targetEntity.getPosition(partialTicks))
+                        .yRot((float) Math.toRadians(yawLerped)).toVector3f();
+            }
+        }
+
+        Vector3f targetOffset = new Vector3f(0, (float) getPoseOffsetY(targetEntity, partialTicks, poseOffsetMethod), 0);
+
         // #32: flush any pending HUD batch (e.g. ImmediatelyFast) before switching cull face
         graphics.flush();
         if (mirrored) GL11.glCullFace(GL11C.GL_FRONT);
@@ -354,44 +387,42 @@ public class PaperDollRenderer {
         entityRenderDispatcher.setRenderShadow(false);
         Lighting.setupForEntityInInventory();
         beginPaperDollNameTagSuppression();
+        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushMatrix();
+        modelViewStack.scale(mirrored ? -1 : 1, 1, -1);
+        // IDK what shit Mojang made but let's add 180 deg to restore the old behavior
+        modelViewStack.rotateY((float) Math.toRadians(lightDegree + 180));
+        applyLegacyModelViewMatrix();
         try {
-            if (CONFIGS.renderVehicle.getValue() && poseOffsetMethod != Configs.PoseOffsetMethod.FORCE_STANDING && targetEntity.isPassenger()) {
-                var vehicle = targetEntity.getVehicle();
-                if (vehicle != null && !isVehicleBlacklisted(vehicle)) {
-                    var yawLerped = vehicle.getViewYRot(partialTicks);
-
-                    if (vehicle instanceof LivingEntity livingVehicle) {
-                        vehicleBackup = new DataBackup<>(livingVehicle, LIVINGENTITY_BACKUP_ENTRIES);
-                        vehicleBackup.save();
-                        transformEntity(livingVehicle, partialTicks, false);
-                    } else if (shouldLockRotationYaw()) {
-                        vehicleYawBackup = new DataBackup<>(vehicle, VEHICLE_YAW_BACKUP_ENTRIES);
-                        vehicleYawBackup.save();
-                        vehicle.setYRot(vehicle.getYRot() + bodyYawShift);
-                        vehicle.yRotO += bodyYawShift;
-                    }
-
-                    performRenderingLegacy(vehicle,
+            final Entity finalVehicle = renderVehicle;
+            final Vector3f finalVehicleOffset = vehicleOffset;
+            final LivingEntity finalTarget = targetEntity;
+            // #42: submit vehicle and player into a single batch and call endBatch() only once
+            // (before popping modelViewStack for #32 ImmediatelyFast compat) so boat waterMask
+            // writes to depth after the rider instead of clipping the rider's lower body.
+            renderLegacyBatch(graphics, bufferSource, multiBufferSource -> {
+                if (finalVehicle != null) {
+                    performRenderingLegacy(finalVehicle,
                             renderPosX,
                             renderPosY,
                             sizePx,
                             mirrored,
-                            vehicle.getPosition(partialTicks).subtract(targetEntity.getPosition(partialTicks))
-                                    .yRot((float) Math.toRadians(yawLerped)).toVector3f(),
-                            CONFIGS.lightDegree.getValue(),
-                            partialTicks, graphics, bufferSource, false);
+                            finalVehicleOffset,
+                            lightDegree,
+                            partialTicks, multiBufferSource, false);
                 }
-            }
-
-            performRenderingLegacy(targetEntity,
-                    renderPosX,
-                    renderPosY,
-                    sizePx,
-                    mirrored,
-                    new Vector3f(0, (float) getPoseOffsetY(targetEntity, partialTicks, poseOffsetMethod), 0),
-                    CONFIGS.lightDegree.getValue(),
-                    partialTicks, graphics, bufferSource, true);
+                performRenderingLegacy(finalTarget,
+                        renderPosX,
+                        renderPosY,
+                        sizePx,
+                        mirrored,
+                        targetOffset,
+                        lightDegree,
+                        partialTicks, multiBufferSource, true);
+            });
         } finally {
+            modelViewStack.popMatrix();
+            applyLegacyModelViewMatrix();
             endPaperDollNameTagSuppression();
             if (cloakBackup != null) cloakBackup.restore();
             if (mirrored) GL11.glCullFace(GL11C.GL_BACK);
@@ -708,50 +739,35 @@ public class PaperDollRenderer {
         return state;
     }
     //?} else {
-    /*@SuppressWarnings("deprecation")
-    private void performRenderingLegacy(Entity targetEntity, double posX, double posY, double size, boolean mirror,
-                                        Vector3f offset, double lightDegree, float partialTicks, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, boolean isTarget) {
+    /*private void performRenderingLegacy(Entity targetEntity, double posX, double posY, double size, boolean mirror,
+                                        Vector3f offset, double lightDegree, float partialTicks, MultiBufferSource multiBufferSource, boolean isTarget) {
         EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
 
-        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushMatrix();
-        modelViewStack.scale(mirror ? -1 : 1, 1, -1);
-        // IDK what shit Mojang made but let's add 180 deg to restore the old behavior
-        modelViewStack.rotateY((float) Math.toRadians(lightDegree + 180));
-        applyLegacyModelViewMatrix();
+        PoseStack poseStack = createLegacyPoseStack();
+        poseStack.mulPose(Axis.YP.rotationDegrees(-(float) lightDegree - 180));
+        // Shift the doll forward along eye Z (negated by modelViewStack's Z flip) so laid-down
+        // or deeply rotated poses stay strictly in front of the z=0 GUI/preview background plane.
+        double zOffset = Math.min(4000.0, Math.max(250.0, size * 3.0));
+        poseStack.translate((mirror ? -1 : 1) * posX, posY, -zOffset);
+        poseStack.scale((float) size, (float) size, (float) size);
+        Quaternionf zRot = new Quaternionf().rotateZ((float) Math.PI);
 
-        try {
-            PoseStack poseStack = createLegacyPoseStack();
-            poseStack.mulPose(Axis.YP.rotationDegrees(-(float) lightDegree - 180));
-            // Shift the doll forward along eye Z (negated by modelViewStack's Z flip) so laid-down
-            // or deeply rotated poses stay strictly in front of the z=0 GUI/preview background plane.
-            double zOffset = Math.min(4000.0, Math.max(250.0, size * 3.0));
-            poseStack.translate((mirror ? -1 : 1) * posX, posY, -zOffset);
-            poseStack.scale((float) size, (float) size, (float) size);
-            Quaternionf zRot = new Quaternionf().rotateZ((float) Math.PI);
+        Quaternionf xyzRot = new Quaternionf().rotateXYZ(
+                (float) Math.toRadians(CONFIGS.rotationX.getValue()),
+                (float) Math.toRadians(CONFIGS.rotationY.getValue()),
+                (float) Math.toRadians(CONFIGS.rotationZ.getValue()));
 
-            Quaternionf xyzRot = new Quaternionf().rotateXYZ(
-                    (float) Math.toRadians(CONFIGS.rotationX.getValue()),
-                    (float) Math.toRadians(CONFIGS.rotationY.getValue()),
-                    (float) Math.toRadians(CONFIGS.rotationZ.getValue()));
+        zRot.mul(xyzRot);
+        poseStack.mulPose(zRot);
 
-            zRot.mul(xyzRot);
-            poseStack.mulPose(zRot);
-
-            if (targetEntity instanceof Boat) {
-                poseStack.mulPose(new Quaternionf().rotateY((float) Math.toRadians(180)));
-            }
-
-            xyzRot.conjugate();
-            entityRenderDispatcher.overrideCameraOrientation(xyzRot);
-
-            // #32: flush batches BEFORE popping modelViewStack so batched renderers (e.g. ImmediatelyFast) draw with the mirrored matrix
-            dispatchLegacyEntityRender(entityRenderDispatcher, targetEntity, offset, partialTicks, poseStack, guiGraphics, bufferSource, isTarget);
-            bufferSource.endBatch();
-        } finally {
-            modelViewStack.popMatrix();
-            applyLegacyModelViewMatrix();
+        if (isLegacyBoat(targetEntity)) {
+            poseStack.mulPose(new Quaternionf().rotateY((float) Math.toRadians(180)));
         }
+
+        xyzRot.conjugate();
+        entityRenderDispatcher.overrideCameraOrientation(xyzRot);
+
+        dispatchLegacyEntityRender(entityRenderDispatcher, targetEntity, offset, partialTicks, poseStack, multiBufferSource, isTarget);
     }
     *///?}
 
@@ -788,6 +804,14 @@ public class PaperDollRenderer {
 
     public static class PaperDollPoseStack extends PoseStack implements LockedPaperDoll {
     }
+
+    private static boolean isLegacyBoat(Entity entity) {
+        return entity instanceof AbstractBoat;
+    }
+    *///?} else if <1.21.4 {
+    /*private static boolean isLegacyBoat(Entity entity) {
+        return entity instanceof Boat;
+    }
     *///?}
 
     //? if =1.21.5 {
@@ -798,17 +822,19 @@ public class PaperDollRenderer {
         return new PaperDollPoseStack();
     }
 
-    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, boolean isTarget) {
-        guiGraphics.drawSpecial(multiBufferSource -> {
-            if (isTarget && CONFIGS.armorDisplay.getValue() != ArmorDisplayMode.SHOW) {
-                EntityRenderer<? super Entity, ?> renderer = dispatcher.getRenderer(targetEntity);
-                EntityRenderState state = renderer.createRenderState(targetEntity, partialTicks);
-                applyArmorDisplay(state);
-                dispatcher.render(state, offset.x, offset.y, offset.z, poseStack, multiBufferSource, getLight(targetEntity, partialTicks));
-                return;
-            }
-            dispatcher.render(targetEntity, offset.x, offset.y, offset.z, partialTicks, poseStack, multiBufferSource, getLight(targetEntity, partialTicks));
-        });
+    private static void renderLegacyBatch(GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, Consumer<MultiBufferSource> renderAction) {
+        guiGraphics.drawSpecial(renderAction);
+    }
+
+    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, MultiBufferSource multiBufferSource, boolean isTarget) {
+        if (isTarget && CONFIGS.armorDisplay.getValue() != ArmorDisplayMode.SHOW) {
+            EntityRenderer<? super Entity, ?> renderer = dispatcher.getRenderer(targetEntity);
+            EntityRenderState state = renderer.createRenderState(targetEntity, partialTicks);
+            applyArmorDisplay(state);
+            dispatcher.render(state, offset.x, offset.y, offset.z, poseStack, multiBufferSource, getLight(targetEntity, partialTicks));
+            return;
+        }
+        dispatcher.render(targetEntity, offset.x, offset.y, offset.z, partialTicks, poseStack, multiBufferSource, getLight(targetEntity, partialTicks));
     }
     *///?} else if =1.21.4 {
     /*private static void applyLegacyModelViewMatrix() {
@@ -818,10 +844,13 @@ public class PaperDollRenderer {
         return new PaperDollPoseStack();
     }
 
-    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, boolean isTarget) {
-        guiGraphics.drawSpecial(multiBufferSource ->
-                renderWithLegacyArmorMask(targetEntity, isTarget, () ->
-                        dispatcher.render(targetEntity, offset.x, offset.y, offset.z, partialTicks, poseStack, multiBufferSource, getLight(targetEntity, partialTicks))));
+    private static void renderLegacyBatch(GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, Consumer<MultiBufferSource> renderAction) {
+        guiGraphics.drawSpecial(renderAction);
+    }
+
+    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, MultiBufferSource multiBufferSource, boolean isTarget) {
+        renderWithLegacyArmorMask(targetEntity, isTarget, () ->
+                dispatcher.render(targetEntity, offset.x, offset.y, offset.z, partialTicks, poseStack, multiBufferSource, getLight(targetEntity, partialTicks)));
     }
     *///?} else if <1.21.4 {
     /*private static void applyLegacyModelViewMatrix() {
@@ -833,17 +862,22 @@ public class PaperDollRenderer {
     }
 
     @SuppressWarnings("deprecation")
-    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, boolean isTarget) {
+    private static void renderLegacyBatch(GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, Consumer<MultiBufferSource> renderAction) {
+        RenderSystem.runAsFancy(() -> {
+            renderAction.accept(bufferSource);
+            bufferSource.endBatch();
+        });
+    }
+
+    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, MultiBufferSource multiBufferSource, boolean isTarget) {
         RotationMode mode = CONFIGS.rotationMode.getValue();
         final float rotationYaw = mode == RotationMode.UNLOCK
                 ? targetEntity.getYRot()
                 : mode == RotationMode.SMOOTH_LOCK
                 ? Mth.wrapDegrees(targetEntity.getYRot() - 180.0F)
                 : 0.0F;
-        RenderSystem.runAsFancy(() -> renderWithLegacyArmorMask(targetEntity, isTarget, () -> {
-            dispatcher.render(targetEntity, offset.x, offset.y, offset.z, rotationYaw, partialTicks, poseStack, bufferSource, getLight(targetEntity, partialTicks));
-            bufferSource.endBatch();
-        }));
+        renderWithLegacyArmorMask(targetEntity, isTarget, () ->
+                dispatcher.render(targetEntity, offset.x, offset.y, offset.z, rotationYaw, partialTicks, poseStack, multiBufferSource, getLight(targetEntity, partialTicks)));
     }
     *///?}
 
