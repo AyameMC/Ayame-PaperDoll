@@ -20,6 +20,7 @@
 
 package org.ayamemc.ayamepaperdoll.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 //? if >=26.1 {
@@ -725,6 +726,7 @@ public class ConfigScreen extends Screen {
         if (!overBar(mouseX, mouseY)) return false;
         int knob = knobY();
         draggingBar = true;
+        setFocused(null);
         grabOffset = mouseY >= knob && mouseY < knob + knobHeight() ? mouseY - knob : knobHeight() / 2.0;
         dragBar(mouseY);
         return true;
@@ -732,12 +734,13 @@ public class ConfigScreen extends Screen {
 
     private void dragBar(double mouseY) {
         double travel = listBottom - listTop - knobHeight();
+        if (travel <= 0.0) return;
         scroll = (int) Math.round((mouseY - listTop - grabOffset) / travel * maxScroll());
         placeRows();
     }
 
     private boolean startPreviewDrag(double mouseX, double mouseY, int button) {
-        if ((button == 0 || button == 1)
+        if ((button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT)
                 && inPreviewBox(mouseX, mouseY)
                 && this.minecraft.level != null
                 && CONFIGS.displayPaperDoll.getValue()) {
@@ -781,7 +784,7 @@ public class ConfigScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (armedResetAll && !isOverResetAllButton(event.x(), event.y())) disarmResetAll();
-        if (event.button() == 0 && grabBar(event.x(), event.y())) return true;
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && grabBar(event.x(), event.y())) return true;
         if (startPreviewDrag(event.x(), event.y(), event.button())) return true;
         return dispatchClickAvoidingClippedRows(event.x(), event.y(), () -> super.mouseClicked(event, doubleClick));
     }
@@ -809,7 +812,7 @@ public class ConfigScreen extends Screen {
     /*@Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (armedResetAll && !isOverResetAllButton(mouseX, mouseY)) disarmResetAll();
-        if (button == 0 && grabBar(mouseX, mouseY)) return true;
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && grabBar(mouseX, mouseY)) return true;
         if (startPreviewDrag(mouseX, mouseY, button)) return true;
         return dispatchClickAvoidingClippedRows(mouseX, mouseY, () -> super.mouseClicked(mouseX, mouseY, button));
     }
