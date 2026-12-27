@@ -118,6 +118,7 @@
   "config.ayame_paperdoll.editor.action.back": "Quay lại",
   "config.ayame_paperdoll.editor.placement_rotate": "X %s · Y %s · Cỡ %s · Xoay %s",
   "config.ayame_paperdoll.screen.reset_all": "Đặt lại tất cả",
+  "config.ayame_paperdoll.screen.reset_all.confirm": "Xác nhận",
   "config.ayame_paperdoll.screen.reset_all.title": "Đặt lại toàn bộ cài đặt?",
   "config.ayame_paperdoll.screen.reset_all.message": "Mọi tùy chọn của Ayame PaperDoll sẽ quay về mặc định.",
   "config.ayame_paperdoll.screen.done": "Xong",

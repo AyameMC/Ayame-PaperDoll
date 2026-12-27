@@ -33,7 +33,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 //? if >=1.21.10 {
 import net.minecraft.client.input.KeyEvent;
@@ -90,6 +89,7 @@ public class ConfigScreen extends Screen {
     private static final int INVALID = 0xFFFF5555;
     private static final int ROW_HOVER = 0x1CFFFFFF;
     private static final int SECTION_BG = 0x40000000;
+    private static final long RESET_ARM_TIMEOUT_NANOS = 4_000_000_000L;
 
     private final Screen lastScreen;
     private final List<? extends ConfigOption<?>> options;
@@ -110,6 +110,9 @@ public class ConfigScreen extends Screen {
     private EditBox searchBox;
     private Button clearSearchButton;
     private Button resetLocationButton;
+    private Button resetAllButton;
+    private boolean armedResetAll;
+    private long armedResetUntilNanos;
     private int listX;
     private int listWidth;
     private int listTop;
@@ -213,7 +216,10 @@ public class ConfigScreen extends Screen {
         int footerAvail = listWidth - footerPad * 2 - footerGap;
         int resetW = footerAvail / 2;
         int doneW = footerAvail - resetW;
-        addRenderableWidget(button(listX + footerPad, this.height - 25, resetW, text("reset_all"), this::confirmReset));
+        armedResetAll = false;
+        resetAllButton = button(listX + footerPad, this.height - 25, resetW, text("reset_all"), this::handleResetAllClick);
+        resetAllButton.setTooltip(Tooltip.create(text("reset_all.message")));
+        addRenderableWidget(resetAllButton);
         addRenderableWidget(button(listX + footerPad + resetW + footerGap, this.height - 25, doneW, text("done"), this::onClose));
 
         addPainter(this::beginList);
@@ -292,16 +298,43 @@ public class ConfigScreen extends Screen {
         open(new VisualConfigEditorScreen(this));
     }
 
-    private void confirmReset() {
-        open(new ConfirmScreen(confirmed -> {
-            if (confirmed) {
-                for (var option : options) {
-                    if (!option.getCategory().equals(Configs.HIDDEN_CATEGORY)) resetOption(option);
-                }
-                save();
-            }
-            open(this);
-        }, text("reset_all.title"), text("reset_all.message")));
+    private void handleResetAllClick() {
+        if (!armedResetAll) {
+            armedResetAll = true;
+            armedResetUntilNanos = System.nanoTime() + RESET_ARM_TIMEOUT_NANOS;
+            updateResetAllButton();
+            return;
+        }
+        for (var option : options) {
+            if (!option.getCategory().equals(Configs.HIDDEN_CATEGORY)) resetOption(option);
+        }
+        save();
+        disarmResetAll();
+        refresh();
+    }
+
+    private void disarmResetAll() {
+        if (!armedResetAll) return;
+        armedResetAll = false;
+        updateResetAllButton();
+    }
+
+    private void updateResetAllButton() {
+        if (resetAllButton == null) return;
+        boolean hasModified = countModified() > 0;
+        if (!hasModified) armedResetAll = false;
+        resetAllButton.active = hasModified;
+        resetAllButton.setMessage(armedResetAll
+                ? text("reset_all.confirm").withStyle(ChatFormatting.RED)
+                : text("reset_all"));
+    }
+
+    private boolean isOverResetAllButton(double mouseX, double mouseY) {
+        return resetAllButton != null
+                && mouseX >= resetAllButton.getX()
+                && mouseX < resetAllButton.getX() + resetAllButton.getWidth()
+                && mouseY >= resetAllButton.getY()
+                && mouseY < resetAllButton.getY() + resetAllButton.getHeight();
     }
 
     private static <T> void resetOption(ConfigOption<T> option) {
@@ -639,12 +672,16 @@ public class ConfigScreen extends Screen {
         if (resetLocationButton != null) {
             resetLocationButton.active = CONFIGS.isPlacementModified();
         }
+        updateResetAllButton();
         placeRows();
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (armedResetAll && System.nanoTime() > armedResetUntilNanos) {
+            disarmResetAll();
+        }
         if (rebuild) {
             rebuild = false;
             searchFocused = forceSearchFocus || searchBox.isFocused();
@@ -743,6 +780,7 @@ public class ConfigScreen extends Screen {
     //? if >=1.21.10 {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (armedResetAll && !isOverResetAllButton(event.x(), event.y())) disarmResetAll();
         if (event.button() == 0 && grabBar(event.x(), event.y())) return true;
         if (startPreviewDrag(event.x(), event.y(), event.button())) return true;
         return dispatchClickAvoidingClippedRows(event.x(), event.y(), () -> super.mouseClicked(event, doubleClick));
@@ -770,6 +808,7 @@ public class ConfigScreen extends Screen {
     //?} else {
     /*@Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (armedResetAll && !isOverResetAllButton(mouseX, mouseY)) disarmResetAll();
         if (button == 0 && grabBar(mouseX, mouseY)) return true;
         if (startPreviewDrag(mouseX, mouseY, button)) return true;
         return dispatchClickAvoidingClippedRows(mouseX, mouseY, () -> super.mouseClicked(mouseX, mouseY, button));
@@ -942,6 +981,17 @@ public class ConfigScreen extends Screen {
             canvas.rect(barX, listTop, 6, listBottom - listTop, 0x66000000);
             canvas.rect(barX, knobY(), 6, knobHeight(), barHot ? 0xFFA0A0A0 : 0xFF707070);
             canvas.rect(barX, knobY(), 5, knobHeight() - 1, barHot ? 0xFFE6E6E6 : 0xFFB8B8B8);
+        }
+        if (armedResetAll && resetAllButton != null) {
+            int bx = resetAllButton.getX();
+            int by = resetAllButton.getY();
+            int bw = resetAllButton.getWidth();
+            int bh = resetAllButton.getHeight();
+            canvas.rect(bx + 1, by + 1, bw - 2, bh - 2, 0x24FF3333);
+            canvas.rect(bx, by, bw, 1, INVALID);
+            canvas.rect(bx, by + bh - 1, bw, 1, INVALID);
+            canvas.rect(bx, by, 1, bh, INVALID);
+            canvas.rect(bx + bw - 1, by, 1, bh, INVALID);
         }
     }
 

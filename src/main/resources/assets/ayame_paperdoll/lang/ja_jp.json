@@ -118,6 +118,7 @@
   "config.ayame_paperdoll.editor.action.back": "戻る",
   "config.ayame_paperdoll.editor.placement_rotate": "X %s · Y %s · サイズ %s · 回転 %s",
   "config.ayame_paperdoll.screen.reset_all": "すべてリセット",
+  "config.ayame_paperdoll.screen.reset_all.confirm": "本当にリセット",
   "config.ayame_paperdoll.screen.reset_all.title": "すべての設定をリセットしますか？",
   "config.ayame_paperdoll.screen.reset_all.message": "Ayame PaperDollのすべての項目が初期設定に戻ります。",
   "config.ayame_paperdoll.screen.done": "完了",

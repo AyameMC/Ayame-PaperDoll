@@ -118,6 +118,7 @@
   "config.ayame_paperdoll.editor.action.back": "返回",
   "config.ayame_paperdoll.editor.placement_rotate": "X %s · Y %s · 大小 %s · 旋轉 %s",
   "config.ayame_paperdoll.screen.reset_all": "全部重設",
+  "config.ayame_paperdoll.screen.reset_all.confirm": "確認重設",
   "config.ayame_paperdoll.screen.reset_all.title": "重設所有設定？",
   "config.ayame_paperdoll.screen.reset_all.message": "Ayame 紙娃娃的所有選項都將恢復為預設值。",
   "config.ayame_paperdoll.screen.done": "完成",

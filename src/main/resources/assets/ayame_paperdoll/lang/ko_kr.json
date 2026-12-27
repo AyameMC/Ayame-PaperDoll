@@ -118,6 +118,7 @@
   "config.ayame_paperdoll.editor.action.back": "뒤로",
   "config.ayame_paperdoll.editor.placement_rotate": "X %s · Y %s · 크기 %s · 회전 %s",
   "config.ayame_paperdoll.screen.reset_all": "전체 초기화",
+  "config.ayame_paperdoll.screen.reset_all.confirm": "초기화 확인",
   "config.ayame_paperdoll.screen.reset_all.title": "모든 설정을 초기화할까요?",
   "config.ayame_paperdoll.screen.reset_all.message": "Ayame PaperDoll의 모든 옵션이 기본값으로 돌아갑니다.",
   "config.ayame_paperdoll.screen.done": "완료",

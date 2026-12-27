@@ -118,6 +118,7 @@
   "config.ayame_paperdoll.editor.action.back": "Geri",
   "config.ayame_paperdoll.editor.placement_rotate": "X %s · Y %s · Boyut %s · Dönüş %s",
   "config.ayame_paperdoll.screen.reset_all": "Tümünü sıfırla",
+  "config.ayame_paperdoll.screen.reset_all.confirm": "Onayla",
   "config.ayame_paperdoll.screen.reset_all.title": "Tüm ayarlar sıfırlansın mı?",
   "config.ayame_paperdoll.screen.reset_all.message": "Tüm Ayame PaperDoll seçenekleri varsayılana dönecek.",
   "config.ayame_paperdoll.screen.done": "Tamam",
