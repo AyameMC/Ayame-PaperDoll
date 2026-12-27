@@ -33,9 +33,9 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** for **Fabric** and 
 ## Features
 
 - **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
-- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock, Yaw Only & Unlock, with independent pitch/yaw limits).
+- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock, with independent pitch/yaw limits).
 - **Live Preview Settings** — Searchable split-pane menu with corner presets, exact numeric inputs, and pose/lighting controls.
-- **Smart Visibility** — Optional Bedrock-style action-only display (sprint, swim, sneak, fly), spectator following, streamer-friendly corner sizing, and auto-hide on F3/GUIs.
+- **Smart Visibility** — Optional Bedrock-style action-only display (sprint, swim, sneak, fly), spectator following, streamer-friendly corner sizing, and auto-hide in third person or on F3/GUIs.
 - **Lightweight & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **LGPL-3.0-or-later**.
 
 ![Visual Editor Controls](替换为上传后的 editor_controls.png 链接)
@@ -88,9 +88,9 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 ### 核心特点
 
 - **游戏内可视化编辑器** — 左键拖动移动，拖四角括号或滚轮缩放，右键拖动旋转，按 `R` 重置位置。
-- **平滑旋转锁定** — 随转身自然跟随并平滑回正（另含锁定、仅偏航、解锁模式，支持独立抬头/低头角度限位）。
+- **平滑旋转锁定** — 随转身自然跟随并平滑回正（另含锁定、解锁模式，支持独立抬头/低头角度限位）。
 - **分栏实时预览设置** — 左侧实时 3D 预览与四角快捷预设，右侧支持搜索、滑块精准数值输入及姿势/光照调节。
-- **智能显示与多样玩法** — 支持基岩风动作触发显示（冲刺、游泳、潜行、滑翔）、旁观目标跟随、自定义玩家名、放大作为直播/录屏角标，以及 F3/界面自动隐藏。
+- **智能显示与多样玩法** — 支持基岩风动作触发显示（冲刺、游泳、潜行、滑翔）、旁观目标跟随、自定义玩家名、放大作为直播/录屏角标，以及第三人称或 F3/界面下自动隐藏。
 - **轻量且真开源** — 仅客户端安装，**NeoForge 无任何前置 · Fabric 仅需 Fabric API**，遵循 **LGPL-3.0-or-later** 开源协议。
 
 ![可视化编辑器快捷操作](替换为上传后的 editor_controls_cn.png)

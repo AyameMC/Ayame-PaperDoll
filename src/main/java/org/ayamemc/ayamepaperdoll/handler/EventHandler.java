@@ -45,6 +45,21 @@ public class EventHandler {
     private static final PaperDollRenderer paperDollRenderer = PaperDollRenderer.getInstance();
     public static Screen lastScreen;
 
+    private static final double FADE_IN_DURATION_SECONDS = 0.20;
+    private static final double FADE_OUT_DURATION_SECONDS = 0.32;
+    private static float slideProgress = 0.0F;
+    private static long slideLastTimeNanos = 0L;
+    private static boolean slideInitialized = false;
+
+    private static double getTransitionDurationSeconds(boolean appearing) {
+        //? if >=1.21.8 {
+        return appearing ? FADE_IN_DURATION_SECONDS : FADE_OUT_DURATION_SECONDS;
+        //?} else {
+        /*double sizeExtra = Math.clamp((CONFIGS.size.getValue() - 0.1) / 0.9, 0.0, 1.0) * 0.08;
+        return (appearing ? FADE_IN_DURATION_SECONDS : FADE_OUT_DURATION_SECONDS) + sizeExtra;
+        *///?}
+    }
+
     @SuppressWarnings("DataFlowIssue")
     //? if >=26.4 {
     public static void renderPaperDoll(GuiGraphicsExtractor graphics) {
@@ -54,57 +69,79 @@ public class EventHandler {
     /*public static void renderPaperDoll(GuiGraphics graphics, DeltaTracker deltaTracker) {
     *///?}
         final Player player = minecraft.player;
+        if (player == null) {
+            slideProgress = 0.0F;
+            slideInitialized = false;
+            return;
+        }
         final Pose playerPose = player.getPose();
+
         //? if >=26.2 {
         final var gui = minecraft.gui;
-        if (
-                !gui.hud.isHidden() &&
-                        !(CONFIGS.hideUnderDebug.getValue() && minecraft.debugEntries.isOverlayVisible()) &&
-                        (gui.screen() == null || !CONFIGS.hideOnScreenOpen.getValue()) &&
-                        !(gui.screen() instanceof ConfigScreen) &&
-                        !(gui.screen() instanceof VisualConfigEditorScreen) &&
-                        (!(CONFIGS.visibleDuringActivity.getValue()) ||
-                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose))) &&
-                        (!CONFIGS.autoHide.getValue() || recentlyActive())
-        ) {
+        final Screen currentScreen = gui.screen();
+        final boolean hudHidden = gui.hud.isHidden();
+        final boolean debugVisible = minecraft.debugEntries.isOverlayVisible();
         //?} else if >=1.21.11 {
-        /*if (
-                !minecraft.options.hideGui &&
-                        !(CONFIGS.hideUnderDebug.getValue() && minecraft.debugEntries.isOverlayVisible()) &&
-                        (minecraft.screen == null || !CONFIGS.hideOnScreenOpen.getValue()) &&
-                        !(minecraft.screen instanceof ConfigScreen) &&
-                        !(minecraft.screen instanceof VisualConfigEditorScreen) &&
-                        (!(CONFIGS.visibleDuringActivity.getValue()) ||
-                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose))) &&
-                        (!CONFIGS.autoHide.getValue() || recentlyActive())
-        ) {
+        /*final Screen currentScreen = minecraft.screen;
+        final boolean hudHidden = minecraft.options.hideGui;
+        final boolean debugVisible = minecraft.debugEntries.isOverlayVisible();
         *///?} else if >=1.21.10 {
-        /*if (
-                !minecraft.options.hideGui &&
-                        !(CONFIGS.hideUnderDebug.getValue() && minecraft.debugEntries.isF3Visible()) &&
-                        (minecraft.screen == null || !CONFIGS.hideOnScreenOpen.getValue()) &&
-                        !(minecraft.screen instanceof ConfigScreen) &&
-                        !(minecraft.screen instanceof VisualConfigEditorScreen) &&
-                        (!(CONFIGS.visibleDuringActivity.getValue()) ||
-                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose))) &&
-                        (!CONFIGS.autoHide.getValue() || recentlyActive())
-        ) {
+        /*final Screen currentScreen = minecraft.screen;
+        final boolean hudHidden = minecraft.options.hideGui;
+        final boolean debugVisible = minecraft.debugEntries.isF3Visible();
         *///?} else {
-        /*if (
-                !minecraft.options.hideGui &&
-                        !(CONFIGS.hideUnderDebug.getValue() && minecraft.getDebugOverlay().showDebugScreen()) &&
-                        (minecraft.screen == null || !CONFIGS.hideOnScreenOpen.getValue()) &&
-                        !(minecraft.screen instanceof ConfigScreen) &&
-                        !(minecraft.screen instanceof VisualConfigEditorScreen) &&
-                        (!(CONFIGS.visibleDuringActivity.getValue()) ||
-                                (CONFIGS.visibleDuringActivity.getValue() && hasActivity(player, playerPose))) &&
-                        (!CONFIGS.autoHide.getValue() || recentlyActive())
-        ) {
+        /*final Screen currentScreen = minecraft.screen;
+        final boolean hudHidden = minecraft.options.hideGui;
+        final boolean debugVisible = minecraft.getDebugOverlay().showDebugScreen();
         *///?}
+
+        final boolean inOwnScreen = currentScreen instanceof ConfigScreen || currentScreen instanceof VisualConfigEditorScreen;
+        final boolean hardHidden = hudHidden
+                || (CONFIGS.hideUnderDebug.getValue() && debugVisible)
+                || (currentScreen != null && CONFIGS.hideOnScreenOpen.getValue());
+
+        final boolean softVisible = CONFIGS.displayPaperDoll.getValue()
+                && (!CONFIGS.hideInThirdPerson.getValue() || minecraft.options.getCameraType().isFirstPerson())
+                && (!CONFIGS.visibleDuringActivity.getValue() || hasActivity(player, playerPose))
+                && (!CONFIGS.autoHide.getValue() || recentlyActive());
+
+        final long now = System.nanoTime();
+        if (inOwnScreen) {
+            // Returning from config/visual editor snaps cleanly instead of replaying an entrance slide
+            slideProgress = softVisible ? 1.0F : 0.0F;
+            slideLastTimeNanos = now;
+            slideInitialized = true;
+            return;
+        }
+        if (hardHidden) {
+            slideProgress = 0.0F;
+            slideLastTimeNanos = now;
+            slideInitialized = true;
+            return;
+        }
+
+        if (!slideInitialized || !CONFIGS.visibilityAnimation.getValue()) {
+            slideProgress = softVisible ? 1.0F : 0.0F;
+            slideLastTimeNanos = now;
+            slideInitialized = true;
+        } else {
+            double dt = (now - slideLastTimeNanos) * 1.0E-9;
+            slideLastTimeNanos = now;
+            if (dt > 0.5) {
+                slideProgress = softVisible ? 1.0F : 0.0F;
+            } else if (dt > 0.0) {
+                float step = (float) (dt / getTransitionDurationSeconds(softVisible));
+                slideProgress = softVisible
+                        ? Math.min(1.0F, slideProgress + step)
+                        : Math.max(0.0F, slideProgress - step);
+            }
+        }
+
+        if (slideProgress > 0.001F) {
             //? if >=26.4 {
-            paperDollRenderer.extractPaperdoll(graphics);
+            paperDollRenderer.extractPaperdollWithVisibility(graphics, slideProgress);
             //?} else {
-            /*paperDollRenderer.extractPaperdoll(graphics, deltaTracker.getGameTimeDeltaPartialTick(true));
+            /*paperDollRenderer.extractPaperdollWithVisibility(graphics, deltaTracker.getGameTimeDeltaPartialTick(true), slideProgress);
             *///?}
         }
     }

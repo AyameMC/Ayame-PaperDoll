@@ -365,8 +365,10 @@ public class ConfigScreen extends Screen {
         all.add(toggle(CONFIGS.visibleDuringActivity));
         all.add(toggle(CONFIGS.hideUnderDebug));
         all.add(toggle(CONFIGS.hideOnScreenOpen));
+        all.add(toggle(CONFIGS.hideInThirdPerson));
         all.add(toggle(CONFIGS.autoHide));
         all.add(decimal(CONFIGS.autoHideDelay, 0.5, ConfigScreen::seconds).when(CONFIGS.autoHide::getValue, "auto_hide"));
+        all.add(toggle(CONFIGS.visibilityAnimation));
 
         all.add(section("this_screen"));
         all.add(toggle(CONFIGS.pauseGameOnConfigScreen));

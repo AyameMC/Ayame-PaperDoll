@@ -28,6 +28,9 @@ import net.minecraft.util.LightCoordsUtil;
 /*import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 *///?}
+//? if >=1.21.10 {
+import net.minecraft.client.entity.ClientAvatarEntity;
+//?}
 //? if >=1.21.8 {
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.*;
@@ -107,6 +110,14 @@ public class PaperDollRenderer {
             new DataBackupEntry<>(Entity::getYRot, Entity::setYRot),
             new DataBackupEntry<>(e -> e.yRotO, (e, yaw) -> e.yRotO = yaw)
     );
+    //? if <1.21.8 {
+    /*private static final List<DataBackupEntry<Player, ?>> PLAYER_CLOAK_BACKUP_ENTRIES = ImmutableList.of(
+            new DataBackupEntry<>(p -> p.xCloakO, (p, v) -> p.xCloakO = v),
+            new DataBackupEntry<>(p -> p.zCloakO, (p, v) -> p.zCloakO = v),
+            new DataBackupEntry<>(p -> p.xCloak, (p, v) -> p.xCloak = v),
+            new DataBackupEntry<>(p -> p.zCloak, (p, v) -> p.zCloak = v)
+    );
+    *///?}
     private static final PaperDollRenderer instance = new PaperDollRenderer();
     private final Minecraft minecraft = Minecraft.getInstance();
 
@@ -211,12 +222,27 @@ public class PaperDollRenderer {
      */
     //? if >=26.4 {
     public void extractPaperdoll(GuiGraphicsExtractor graphics) {
+        if (!CONFIGS.displayPaperDoll.getValue()) return;
+        extractPaperdollWithVisibility(graphics, 1.0F);
+    }
+
+    public void extractPaperdollWithVisibility(GuiGraphicsExtractor graphics, float visibility) {
     //?} else if >=26.1 {
     /*public void extractPaperdoll(GuiGraphicsExtractor graphics, float partialTicks) {
+        if (!CONFIGS.displayPaperDoll.getValue()) return;
+        extractPaperdollWithVisibility(graphics, partialTicks, 1.0F);
+    }
+
+    public void extractPaperdollWithVisibility(GuiGraphicsExtractor graphics, float partialTicks, float visibility) {
     *///?} else {
     /*public void extractPaperdoll(GuiGraphics graphics, float partialTicks) {
+        if (!CONFIGS.displayPaperDoll.getValue()) return;
+        extractPaperdollWithVisibility(graphics, partialTicks, 1.0F);
+    }
+
+    public void extractPaperdollWithVisibility(GuiGraphics graphics, float partialTicks, float visibility) {
     *///?}
-        if (minecraft.level == null || minecraft.player == null || !CONFIGS.displayPaperDoll.getValue()) return;
+        if (minecraft.level == null || minecraft.player == null || visibility <= 0.001F) return;
         LivingEntity targetEntity = minecraft.level.players().stream().filter(p -> p.getName().getString().equals(CONFIGS.playerName.getValue())).findFirst().orElse(minecraft.player);
         if (CONFIGS.spectatorAutoSwitch.getValue() && minecraft.player.isSpectator()) {
             Entity cameraEntity = minecraft.getCameraEntity();
@@ -237,6 +263,7 @@ public class PaperDollRenderer {
         backup.save();
 
         boolean forceStanding = poseOffsetMethod == Configs.PoseOffsetMethod.FORCE_STANDING;
+        final float origBodyYaw = Mth.rotLerp(partialTicks, targetEntity.yBodyRotO, targetEntity.yBodyRot);
 
         updateSmoothReferenceYaw(targetEntity, partialTicks);
         float bodyYawShift = transformEntity(targetEntity, partialTicks, forceStanding);
@@ -277,6 +304,9 @@ public class PaperDollRenderer {
         }
 
         var targetRenderState = extractRenderState(targetEntity, partialTicks, forceStanding);
+        if (shouldLockRotationYaw()) {
+            fixLockedCapeState(targetEntity, targetRenderState, partialTicks, origBodyYaw);
+        }
 
         extractPaperdoll(
                 graphics,
@@ -286,9 +316,11 @@ public class PaperDollRenderer {
                 //? if <1.21.10 {
                 /*vehicleOffset,
                 getLight(targetEntity, partialTicks),
-                vehicleLightCoords
+                vehicleLightCoords,
+                visibility
                 *///?} else {
-                vehicleOffset
+                vehicleOffset,
+                visibility
                 //?}
         );
         //?} else {
@@ -298,8 +330,19 @@ public class PaperDollRenderer {
         boolean renderHitbox = entityRenderDispatcher.shouldRenderHitBoxes();
         int scaledWidth = minecraft.getWindow().getGuiScaledWidth();
         int scaledHeight = minecraft.getWindow().getGuiScaledHeight();
+        double sizePx = CONFIGS.size.getValue() * scaledHeight;
+        double basePosX = CONFIGS.offsetX.getValue() * scaledWidth;
+        double basePosY = CONFIGS.offsetY.getValue() * scaledHeight;
+        double renderPosX = computeSlidePosX(basePosX, sizePx, scaledWidth, visibility);
+        double renderPosY = computeSlidePosY(basePosY, sizePx, scaledHeight, visibility);
 
         DataBackup<LivingEntity> vehicleBackup = null;
+        DataBackup<Player> cloakBackup = null;
+        if (shouldLockRotationYaw() && targetEntity instanceof Player player) {
+            cloakBackup = new DataBackup<>(player, PLAYER_CLOAK_BACKUP_ENTRIES);
+            cloakBackup.save();
+            rotatePlayerCloak(player, bodyYawShift);
+        }
         // #32: flush any pending HUD batch (e.g. ImmediatelyFast) before switching cull face
         graphics.flush();
         if (mirrored) GL11.glCullFace(GL11C.GL_FRONT);
@@ -325,9 +368,9 @@ public class PaperDollRenderer {
                     }
 
                     performRenderingLegacy(vehicle,
-                            CONFIGS.offsetX.getValue() * scaledWidth,
-                            CONFIGS.offsetY.getValue() * scaledHeight,
-                            CONFIGS.size.getValue() * scaledHeight,
+                            renderPosX,
+                            renderPosY,
+                            sizePx,
                             mirrored,
                             vehicle.getPosition(partialTicks).subtract(targetEntity.getPosition(partialTicks))
                                     .yRot((float) Math.toRadians(yawLerped)).toVector3f(),
@@ -337,15 +380,16 @@ public class PaperDollRenderer {
             }
 
             performRenderingLegacy(targetEntity,
-                    CONFIGS.offsetX.getValue() * scaledWidth,
-                    CONFIGS.offsetY.getValue() * scaledHeight,
-                    CONFIGS.size.getValue() * scaledHeight,
+                    renderPosX,
+                    renderPosY,
+                    sizePx,
                     mirrored,
                     new Vector3f(0, (float) getPoseOffsetY(targetEntity, partialTicks, poseOffsetMethod), 0),
                     CONFIGS.lightDegree.getValue(),
                     partialTicks, graphics, bufferSource);
         } finally {
             endPaperDollNameTagSuppression();
+            if (cloakBackup != null) cloakBackup.restore();
             if (mirrored) GL11.glCullFace(GL11C.GL_BACK);
             entityRenderDispatcher.setRenderShadow(true);
             entityRenderDispatcher.setRenderHitBoxes(renderHitbox);
@@ -358,6 +402,93 @@ public class PaperDollRenderer {
 
         backup.restore();
     }
+
+    private static boolean shouldSlideVertically() {
+        return CONFIGS.offsetY.getValue() >= 0.80;
+    }
+
+    private static float smoothstep(float visibility) {
+        float t = Math.clamp(visibility, 0.0F, 1.0F);
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    private static float easeOutCubic(float visibility) {
+        float t = Math.clamp(visibility, 0.0F, 1.0F);
+        float inv = 1.0F - t;
+        return 1.0F - inv * inv * inv;
+    }
+
+    private static double computeSlidePosX(double basePosX, double sizePx, int scaledWidth, float visibility) {
+        if (visibility >= 1.0F || shouldSlideVertically()) return basePosX;
+        boolean onLeft = CONFIGS.offsetX.getValue() <= 0.5;
+        //? if >=1.21.8 {
+        float eased = easeOutCubic(visibility);
+        double travel = Math.clamp(sizePx * 0.38, 10.0, 24.0);
+        //?} else {
+        /*float eased = smoothstep(visibility);
+        double travel = (onLeft ? Math.max(0.0, basePosX) : Math.max(0.0, scaledWidth - basePosX)) + sizePx * 0.65;
+        *///?}
+        double delta = (1.0F - eased) * travel;
+        return onLeft ? basePosX - delta : basePosX + delta;
+    }
+
+    private static double computeSlidePosY(double basePosY, double sizePx, int scaledHeight, float visibility) {
+        if (visibility >= 1.0F || !shouldSlideVertically()) return basePosY;
+        //? if >=1.21.8 {
+        float eased = easeOutCubic(visibility);
+        double travel = Math.clamp(sizePx * 0.38, 10.0, 24.0);
+        //?} else {
+        /*float eased = smoothstep(visibility);
+        double travel = Math.max(0.0, scaledHeight - basePosY + sizePx * 1.55);
+        *///?}
+        double delta = (1.0F - eased) * travel;
+        return basePosY + delta;
+    }
+
+    //? if >=1.21.8 {
+    private static void fixLockedCapeState(LivingEntity targetEntity, EntityRenderState renderState, float partialTicks, float origBodyYaw) {
+        double dx, dz;
+        float fallFlyingScale;
+        //? if >=1.21.10 {
+        if (!(targetEntity instanceof ClientAvatarEntity avatar) || !(renderState instanceof AvatarRenderState avatarState)) {
+            return;
+        }
+        var avatarStateData = avatar.avatarState();
+        dx = avatarStateData.getInterpolatedCloakX(partialTicks) - Mth.lerp(partialTicks, targetEntity.xo, targetEntity.getX());
+        dz = avatarStateData.getInterpolatedCloakZ(partialTicks) - Mth.lerp(partialTicks, targetEntity.zo, targetEntity.getZ());
+        fallFlyingScale = avatarState.fallFlyingScale();
+        double sin = Mth.sin(origBodyYaw * Mth.DEG_TO_RAD);
+        double cosNeg = -Mth.cos(origBodyYaw * Mth.DEG_TO_RAD);
+        avatarState.capeLean = Math.clamp((float) (dx * sin + dz * cosNeg) * 100.0F * (1.0F - fallFlyingScale), 0.0F, 150.0F);
+        avatarState.capeLean2 = Math.clamp((float) (dx * cosNeg - dz * sin) * 100.0F, -20.0F, 20.0F);
+        //?} else {
+        /*if (!(targetEntity instanceof Player player) || !(renderState instanceof PlayerRenderState playerState)) {
+            return;
+        }
+        dx = Mth.lerp(partialTicks, player.xCloakO, player.xCloak) - Mth.lerp(partialTicks, player.xo, player.getX());
+        dz = Mth.lerp(partialTicks, player.zCloakO, player.zCloak) - Mth.lerp(partialTicks, player.zo, player.getZ());
+        fallFlyingScale = playerState.fallFlyingScale();
+        double sin = Mth.sin(origBodyYaw * Mth.DEG_TO_RAD);
+        double cosNeg = -Mth.cos(origBodyYaw * Mth.DEG_TO_RAD);
+        playerState.capeLean = Math.clamp((float) (dx * sin + dz * cosNeg) * 100.0F * (1.0F - fallFlyingScale), 0.0F, 150.0F);
+        playerState.capeLean2 = Math.clamp((float) (dx * cosNeg - dz * sin) * 100.0F, -20.0F, 20.0F);
+        *///?}
+    }
+    //?} else {
+    /*private static void rotatePlayerCloak(Player player, float bodyYawShift) {
+        double rad = Math.toRadians(bodyYawShift);
+        double cos = Math.cos(rad);
+        double sin = Math.sin(rad);
+        double dx = player.xCloak - player.getX();
+        double dz = player.zCloak - player.getZ();
+        player.xCloak = player.getX() + dx * cos - dz * sin;
+        player.zCloak = player.getZ() + dx * sin + dz * cos;
+        double dxO = player.xCloakO - player.xo;
+        double dzO = player.zCloakO - player.zo;
+        player.xCloakO = player.xo + dxO * cos - dzO * sin;
+        player.zCloakO = player.zo + dxO * sin + dzO * cos;
+    }
+    *///?}
 
     private double getPoseOffsetY(LivingEntity targetEntity, float partialTicks, Configs.PoseOffsetMethod poseOffsetMethod) {
         if (poseOffsetMethod == Configs.PoseOffsetMethod.AUTO) {
@@ -459,21 +590,21 @@ public class PaperDollRenderer {
     //? if >=1.21.8 {
     //? if >=26.1 {
     private void extractPaperdoll(GuiGraphicsExtractor graphics, EntityRenderState target, Vector3f offset,
-                                  @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2) {
+                                  @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2, float visibility) {
     //?} else if >=1.21.10 {
     /*private void extractPaperdoll(GuiGraphics graphics, EntityRenderState target, Vector3f offset,
-                                  @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2) {
+                                  @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2, float visibility) {
     *///?} else {
     /*private void extractPaperdoll(GuiGraphics graphics, EntityRenderState target, Vector3f offset,
                                   @Nullable EntityRenderState vehicle, @Nullable Vector3f offset2,
-                                  int lightCoords, int vehicleLightCoords) {
+                                  int lightCoords, int vehicleLightCoords, float visibility) {
     *///?}
         var scaledWidth = minecraft.getWindow().getGuiScaledWidth();
         var scaledHeight = minecraft.getWindow().getGuiScaledHeight();
 
-        var posX = CONFIGS.offsetX.getValue() * scaledWidth;
-        var posY = CONFIGS.offsetY.getValue() * scaledHeight;
         var size = CONFIGS.size.getValue() * scaledHeight;
+        var posX = computeSlidePosX(CONFIGS.offsetX.getValue() * scaledWidth, size, scaledWidth, visibility);
+        var posY = computeSlidePosY(CONFIGS.offsetY.getValue() * scaledHeight, size, scaledHeight, visibility);
         var lightDegree = CONFIGS.lightDegree.getValue();
 
         Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI).rotateY((float) Math.PI);
@@ -507,12 +638,13 @@ public class PaperDollRenderer {
                 offset2,
                 pose,
                 new Quaternionf(configRot).conjugate(),
-                (int) posX,
-                (int) posY,
+                (float) posX,
+                (float) posY,
                 scaledWidth,
                 scaledHeight,
                 (float) size,
                 (float) Math.toRadians(lightDegree),
+                smoothstep(visibility),
                 //? if <1.21.10 {
                 /*CONFIGS.mirrored.getValue(),
                 lightCoords,

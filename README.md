@@ -21,9 +21,9 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** for **Fabric** and 
 ## Features
 
 - **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
-- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock, Yaw Only & Unlock, with independent pitch/yaw limits).
+- **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock, with independent pitch/yaw limits).
 - **Live Preview Settings** — Searchable split-pane menu with corner presets, exact numeric inputs, and pose/lighting controls.
-- **Smart Visibility** — Optional Bedrock-style action-only display (sprint, swim, sneak, fly), spectator following, streamer-friendly corner sizing, and auto-hide on F3/GUIs.
+- **Smart Visibility** — Optional Bedrock-style action-only display (sprint, swim, sneak, fly), spectator following, streamer-friendly corner sizing, and auto-hide in third person or on F3/GUIs.
 - **Lightweight & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **LGPL-3.0-or-later**.
 
 <p align="center">

@@ -335,6 +335,8 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
             u0 = 0.0f;
             u1 = 1.0f;
         }
+        int a = Math.clamp(Math.round(renderState.alpha() * 255.0F), 0, 255);
+        int color = (a << 24) | (a << 16) | (a << 8) | a;
         BlitRenderState blit = new BlitRenderState(
                 getBlitPipeline(),
                 //? if >=1.21.11 {
@@ -351,7 +353,7 @@ public class ModRenderer extends PictureInPictureRenderer<ModRenderState> {
                 u1,
                 1.0F,
                 0.0F,
-                -1,
+                color,
                 renderState.scissorArea(),
                 null
         );
