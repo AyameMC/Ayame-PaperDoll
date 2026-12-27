@@ -27,10 +27,6 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-gam
 - **Smart Visibility & Smooth Transitions** — Optional smooth fade/slide show-hide animations, Bedrock-style action-only or idle auto-hide, spectator following, and auto-hide in third person or on F3/GUIs.
 - **Lightweight, Multilingual & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **19 languages built in**, **LGPL-3.0-or-later**.
 
-<p align="center">
-  <img src="docs/assets/editor_controls.png" alt="Visual Editor Controls" width="100%">
-</p>
-
 Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** (or bind a key in Controls).
 
 ## Screenshots & Demos
@@ -73,8 +69,8 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 
 ## Credits & License
 
-- Forked from [Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer) by **LucunJi** (LGPL-3.0).
-- Incorporates UI, idle-hide, and rendering improvements from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by **Kartonek** (`Kartonekk`, LGPL-3.0).
+- Forked from [Extra Player Renderer](https://modrinth.com/mod/extraplayerrenderer) by **LucunJi** (LGPL-3.0-or-later).
+- Incorporates UI, idle-hide, and rendering improvements from [Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll) by **Kartonek** (`Kartonekk`, LGPL-3.0-or-later).
 - Multi-version ports and rendering fixes contributed by **LightgraycaAT**.
 - Licensed under **LGPL-3.0-or-later** ([COPYING.LESSER](COPYING.LESSER), [COPYING](COPYING)).
 
