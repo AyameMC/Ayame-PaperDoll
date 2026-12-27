@@ -80,4 +80,4 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 
 ## AI Disclosure
 
-The original upstream project (**Extra Player Renderer** by LucunJi) does not contain AI-generated content. In **Ayame PaperDoll** (including UI/rendering improvements incorporated from **Kartoneks-PaperDoll**), generative AI has been used to assist with recent feature and UI implementations, additional non-English/non-Chinese translations (added in v5.2.0), and project documentation wording; all code changes are reviewed and tested by the maintainer. No AI-generated artwork or deceptive showcase images are used.
+The original upstream project (**Extra Player Renderer** by LucunJi) does not contain AI-generated content. In **Ayame PaperDoll** (including UI/rendering improvements incorporated from **Kartoneks-PaperDoll**), generative AI has been used to assist with recent feature and UI implementations, additional non-English/non-Chinese translations (added in v5.2.0), and project documentation wording; all code changes are reviewed and tested by the maintainer. No AI-generated images or artwork are used.

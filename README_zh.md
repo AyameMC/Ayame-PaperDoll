@@ -80,4 +80,4 @@
 
 ## AI 使用说明
 
-原上游项目（**LucunJi** 的 **Extra Player Renderer**）不含 AI 生成内容。在 **Ayame PaperDoll** 中（包括合入自 **Kartoneks-PaperDoll** 的界面与渲染改进），生成式 AI 曾用于辅助近期部分功能与界面实现、新增的 16 种非中/英文语言翻译（`v5.2.0`）以及文档文案润色；所有代码改动均由维护者人工审核与实机测试，且未使用任何 AI 生成美术素材或误导性展示图。
+原上游项目（**LucunJi** 的 **Extra Player Renderer**）不含 AI 生成内容。在 **Ayame PaperDoll** 中（包括合入自 **Kartoneks-PaperDoll** 的界面与渲染改进），生成式 AI 曾用于辅助近期部分功能与界面实现、新增的 16 种非中/英文语言翻译（`v5.2.0`）以及文档文案润色；所有代码改动均由维护者人工审核与实机测试，未使用任何 AI 生成图片或美术素材。

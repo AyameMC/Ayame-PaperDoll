@@ -134,7 +134,7 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 
 ## AI Disclosure
 
-The original upstream project (**Extra Player Renderer** by LucunJi) does not contain AI-generated content. In **Ayame PaperDoll** (including UI/rendering improvements incorporated from **Kartoneks-PaperDoll**), generative AI has been used to assist with recent feature and UI implementations, additional non-English/non-Chinese translations (added in v5.2.0), and project documentation wording; all code changes are reviewed and tested by the maintainer. No AI-generated artwork or deceptive showcase images are used.
+The original upstream project (**Extra Player Renderer** by LucunJi) does not contain AI-generated content. In **Ayame PaperDoll** (including UI/rendering improvements incorporated from **Kartoneks-PaperDoll**), generative AI has been used to assist with recent feature and UI implementations, additional non-English/non-Chinese translations (added in v5.2.0), and project documentation wording; all code changes are reviewed and tested by the maintainer. No AI-generated images or artwork are used.
 ```
 
 ---
@@ -184,4 +184,8 @@ The original upstream project (**Extra Player Renderer** by LucunJi) does not co
 
 - 分支自 **LucunJi** 的 **[EPR] 额外玩家渲染**（LGPL-3.0）；吸收了 **Kartonek**（[Kartoneks-PaperDoll](https://github.com/Kart-Modding/Kartoneks-PaperDoll)，LGPL-3.0）的界面与渲染改进；感谢 **`LightgraycaAT`** 长期贡献多版本移植与渲染修复。
 - 遵循 **LGPL-3.0-or-later** 开源协议。
+
+### AI 使用说明
+
+原上游项目（**LucunJi** 的 **Extra Player Renderer**）不含 AI 生成内容。在 **Ayame PaperDoll** 中（包括合入自 **Kartoneks-PaperDoll** 的界面与渲染改进），生成式 AI 曾用于辅助近期部分功能与界面实现、新增的 16 种非中/英文语言翻译（`v5.2.0`）以及文档文案润色；所有代码改动均由维护者人工审核与实机测试，未使用任何 AI 生成图片或美术素材。
 ```
