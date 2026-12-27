@@ -13,7 +13,7 @@
   <a href="COPYING.LESSER"><img alt="License" src="https://img.shields.io/badge/License-LGPL--3.0--or--later-lightgrey"></a>
 </p>
 
-A customizable, client-side **Bedrock-style Paper Doll HUD** for **Fabric** and **NeoForge** — with an in-game visual editor, smooth rotation lock, and **zero extra library dependencies**.
+A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with a visual editor, smooth rotation lock, and **zero extra library dependencies**.
 
 > **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
 > 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
@@ -22,8 +22,8 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** for **Fabric** and 
 
 - **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
 - **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock, with independent pitch/yaw limits).
-- **Live Preview Settings** — Searchable split-pane menu with corner presets, exact numeric inputs, and pose/lighting controls.
-- **Smart Visibility** — Optional Bedrock-style action-only display (sprint, swim, sneak, fly), spectator following, streamer-friendly corner sizing, and auto-hide in third person or on F3/GUIs.
+- **Live Preview & Streamer / VTuber Ready** — Searchable split-pane settings with corner & bottom facecam presets, custom lighting angles, and smooth pairing with animation packs like *Fresh Moves* & *EMF*.
+- **Smart Visibility & Smooth Transitions** — Optional smooth fade/slide show-hide animations, Bedrock-style action-only or idle auto-hide, spectator following, and auto-hide in third person or on F3/GUIs.
 - **Lightweight & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **LGPL-3.0-or-later**.
 
 <p align="center">
@@ -40,8 +40,8 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 > **[实机素材占位 3 — 分栏实时配置界面截图（英文界面）]**
 > 展示新版分栏配置界面：左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
 
-> **[实机素材占位 4 — 可选：左下角主播风大图 / 动作触发展示图]**
-> 可选展示放大版角落形象（直播/录屏风格）或疾跑/滑翔/骑乘时的实机效果。
+> **[实机素材占位 4 — 推荐：左下/右下角主播 & VTuber 半身像实机图]**
+> 推荐用左下/右下预设放大角色（搭配 *Fresh Moves* 表情包或手持道具效果极佳），直观展示海外爆火的「游戏内 MC 虚拟主播 / 主播摄像头」玩法。
 
 <details>
 <summary><b>Modpack Compatibility & Requirements</b></summary>
@@ -51,7 +51,7 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 - **Create:** Contraptions & seats are excluded by default via the configurable wildcard Vehicle Blacklist.
 - **ImmediatelyFast:** Works cleanly (including Mirrored mode).
 - **Tweakeroo:** Hides your own nametag during Freecam.
-- **Entity Model Features (EMF):** Use EMF `3.3.13+` (`1.21.1`) or `3.3.10+` (`1.21.2+`) with animation packs like *Fresh Animations*.
+- **Entity Model Features (EMF):** Use EMF `3.3.13+` (`1.21.1`) or `3.3.10+` (`1.21.2+`) with animation packs like *Fresh Moves* and *Fresh Animations*.
 
 </details>
 

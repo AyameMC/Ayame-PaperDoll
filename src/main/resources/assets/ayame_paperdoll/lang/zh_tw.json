@@ -151,5 +151,10 @@
   "config.ayame_paperdoll.option.vehicle_blacklist.desc": "以逗號分隔的座騎實體 ID 清單，符合的座騎將不渲染（支援末尾「*」萬用字元，例如 create:*）。",
   "config.ayame_paperdoll.screen.why.standing": "姿態修正方法為強制站立時無效。",
   "config.ayame_paperdoll.screen.why.render_vehicle": "需要開啟渲染座騎（且姿態修正方法不為強制站立）。",
-  "config.ayame_paperdoll.screen.why.auto_hide": "需要開啟閒置時隱藏。"
+  "config.ayame_paperdoll.screen.why.auto_hide": "需要開啟閒置時隱藏。",
+  "config.ayame_paperdoll.option.armor_display": "盔甲顯示",
+  "config.ayame_paperdoll.option.armor_display.desc": "選擇紙娃娃上要顯示的已穿戴盔甲（不影響世界中的實際渲染）。\n\n§e全部顯示§r：顯示所有已穿戴的盔甲。\n§e隱藏頭盔§r：隱藏頭盔與頭部穿戴物，避免遮擋臉部。\n§e全部隱藏§r：隱藏全部盔甲欄位。",
+  "config.ayame_paperdoll.enum.ArmorDisplayMode.SHOW": "全部顯示",
+  "config.ayame_paperdoll.enum.ArmorDisplayMode.HIDE_HELMET": "隱藏頭盔",
+  "config.ayame_paperdoll.enum.ArmorDisplayMode.HIDE_ALL": "全部隱藏"
 }

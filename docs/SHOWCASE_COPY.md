@@ -14,9 +14,9 @@
 ## 1. 搜索卡片摘要（Summary）
 
 - **Modrinth / CurseForge (EN)**:
-  > Standalone Bedrock-style Paper Doll HUD with an in-game drag/resize editor, smooth rotation lock & zero extra library deps.
+  > Standalone Bedrock-style Paper Doll HUD & in-game VTuber/streamer facecam — visual drag/resize editor, smooth rotation lock, and zero extra library deps.
 - **MC百科 (CN)**:
-  > 独立运行的基岩版风格纸娃娃模组：内置游戏内拖拽缩放编辑器与平滑锁定，零额外前置库，支持 Fabric 与 NeoForge。
+  > 基岩版风格纸娃娃与游戏内主播/VTuber摄像头模组：内置拖拽缩放编辑器、平滑锁定与平滑显隐动画，零额外前置库，支持 Fabric 与 NeoForge。
 
 ---
 
@@ -25,7 +25,7 @@
 ```markdown
 ![Ayame PaperDoll](替换为上传后的 banner.png 链接)
 
-A customizable, client-side **Bedrock-style Paper Doll HUD** for **Fabric** and **NeoForge** — with an in-game visual editor, smooth rotation lock, and **zero extra library dependencies**.
+A customizable, client-side **Bedrock-style Paper Doll HUD** — and an **in-game VTuber / streamer facecam** — for **Fabric** and **NeoForge**, with a visual editor, smooth rotation lock, and **zero extra library dependencies**.
 
 > **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
 > 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
@@ -34,8 +34,8 @@ A customizable, client-side **Bedrock-style Paper Doll HUD** for **Fabric** and 
 
 - **In-Game Visual Editor** — Drag to move, grab corners or scroll to resize, right-click to rotate, press `R` to reset.
 - **Smooth Rotation Lock** — Tracks turns naturally and glides back to center (plus Lock & Unlock, with independent pitch/yaw limits).
-- **Live Preview Settings** — Searchable split-pane menu with corner presets, exact numeric inputs, and pose/lighting controls.
-- **Smart Visibility** — Optional Bedrock-style action-only display (sprint, swim, sneak, fly), spectator following, streamer-friendly corner sizing, and auto-hide in third person or on F3/GUIs.
+- **Live Preview & Streamer / VTuber Ready** — Searchable split-pane settings with corner & bottom facecam presets, custom lighting angles, and smooth pairing with animation packs like *Fresh Moves* & *EMF*.
+- **Smart Visibility & Smooth Transitions** — Optional smooth fade/slide show-hide animations, Bedrock-style action-only or idle auto-hide, spectator following, and auto-hide in third person or on F3/GUIs.
 - **Lightweight & Open Source** — Client-side only, **no extra library mods** (NeoForge: none · Fabric: Fabric API only), **LGPL-3.0-or-later**.
 
 ![Visual Editor Controls](替换为上传后的 editor_controls.png 链接)
@@ -50,8 +50,8 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 > **[实机素材占位 3 — 分栏实时配置界面截图（英文界面）]**
 > 左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
 
-> **[实机素材占位 4 — 可选：左下角主播风大图 / 动作触发展示图]**
-> 可选展示放大版角落形象（直播/录屏风格）或疾跑/滑翔/骑乘效果。
+> **[实机素材占位 4 — 推荐：左下/右下角主播 & VTuber 半身像实机图]**
+> 推荐用左下/右下预设放大角色（搭配 *Fresh Moves* 表情包或手持道具效果极佳），直观展示「游戏内 MC 虚拟主播 / 主播摄像头」玩法。
 
 <details>
 <summary><b>Modpack Compatibility & Requirements</b></summary>
@@ -61,7 +61,7 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 - **Create:** Contraptions & seats are excluded by default via the configurable wildcard Vehicle Blacklist.
 - **ImmediatelyFast:** Works cleanly (including Mirrored mode).
 - **Tweakeroo:** Hides your own nametag during Freecam.
-- **Entity Model Features (EMF):** Use EMF `3.3.13+` (`1.21.1`) or `3.3.10+` (`1.21.2+`) with animation packs like *Fresh Animations*.
+- **Entity Model Features (EMF):** Use EMF `3.3.13+` (`1.21.1`) or `3.3.10+` (`1.21.2+`) with animation packs like *Fresh Moves* and *Fresh Animations*.
 
 </details>
 
@@ -80,7 +80,7 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 ```markdown
 ![Ayame 纸娃娃](替换为上传后的 banner_cn.png)
 
-**Ayame 纸娃娃（Ayame PaperDoll）** 是一款仅需客户端安装的**基岩版风格纸娃娃模组**，支持 **Fabric** 与 **NeoForge** —— 内置游戏内可视化编辑器与平滑旋转锁定，**零额外前置库**。
+**Ayame 纸娃娃（Ayame PaperDoll）** 是一款仅需客户端安装的**基岩版风格纸娃娃模组**（也可直接作为**游戏内 MC 虚拟主播 / 主播摄像头**），支持 **Fabric** 与 **NeoForge** —— 内置可视化编辑器与平滑锁定，**零额外前置库**。
 
 > **[实机素材占位 1 — 顶置核心动图 GIF/WebP]**
 > 建议录制 5–8 秒游戏内「可视化编辑器」实机操作：框内左键拖动移动纸娃娃 → 拖动白色四角括号或滚轮缩放大小 → 右键拖动旋转视角 → 按 `R` 键一键重置位置。
@@ -89,8 +89,8 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 
 - **游戏内可视化编辑器** — 左键拖动移动，拖四角括号或滚轮缩放，右键拖动旋转，按 `R` 重置位置。
 - **平滑旋转锁定** — 随转身自然跟随并平滑回正（另含锁定、解锁模式，支持独立抬头/低头角度限位）。
-- **分栏实时预览设置** — 左侧实时 3D 预览与四角快捷预设，右侧支持搜索、滑块精准数值输入及姿势/光照调节。
-- **智能显示与多样玩法** — 支持基岩风动作触发显示（冲刺、游泳、潜行、滑翔）、旁观目标跟随、自定义玩家名、放大作为直播/录屏角标，以及第三人称或 F3/界面下自动隐藏。
+- **实时预览 · 主播 / VTuber 友好** — 分栏实时 3D 预览与搜索设置，内置角落小人与左下/右下主播半身像预设、精准数值输入及自定义打光，搭配 *Fresh Moves* / *EMF* 等表情动画包即可当成游戏内虚拟主播。
+- **智能显隐与平滑动画** — 支持平滑淡入淡出过渡动画、基岩风动作触发/闲置自动隐藏、旁观目标跟随、自定义玩家名，以及第三人称或 F3/界面下自动隐藏。
 - **轻量且真开源** — 仅客户端安装，**NeoForge 无任何前置 · Fabric 仅需 Fabric API**，遵循 **LGPL-3.0-or-later** 开源协议。
 
 ![可视化编辑器快捷操作](替换为上传后的 editor_controls_cn.png)
@@ -105,14 +105,14 @@ Press **`F8`** to toggle the HUD, or open settings via **Mod Menu / Mods list** 
 > **[实机素材占位 3 — 分栏实时配置界面截图（中文界面）]**
 > 左侧实时 3D 预览 + 四角快捷预设 + 重置位置按钮，右侧搜索栏 + 滑块与精准数值输入框。
 
-> **[实机素材占位 4 — 可选：左下角主播风大图 / 动作触发展示图]**
-> 可选展示放大版角落形象（直播/录屏风格）或疾跑/滑翔/骑乘效果。
+> **[实机素材占位 4 — 推荐：左下/右下角主播 & VTuber 半身像实机图]**
+> 推荐用左下/右下预设放大角色（搭配 *Fresh Moves* 表情包或手持道具效果极佳），直观展示「游戏内 MC 虚拟主播 / 主播摄像头」玩法。
 
 ### 兼容性参考
 
 - **机械动力（Create）**：默认通过支持 `*` 通配符的载具屏蔽列表排除动态结构与座椅。
 - **ImmediatelyFast / Tweakeroo**：顺畅共存（含镜像模式与自由视角自动隐藏名牌）。
-- **EMF / Fresh Animations**：搭配使用时建议 EMF 为 `3.3.13+`（1.21.1）或 `3.3.10+`（1.21.2+）。
+- **EMF / Fresh Moves / Fresh Animations**：搭配使用时建议 EMF 为 `3.3.13+`（1.21.1）或 `3.3.10+`（1.21.2+）。
 
 ### 致谢与协议
 

@@ -355,6 +355,7 @@ public class ConfigScreen extends Screen {
         all.add(section("details"));
         all.add(toggle(CONFIGS.hurtFlash));
         all.add(toggle(CONFIGS.swingHands));
+        all.add(cycle(CONFIGS.armorDisplay));
         all.add(toggle(CONFIGS.renderVehicle)
                 .when(() -> CONFIGS.poseOffsetMethod.getValue() != Configs.PoseOffsetMethod.FORCE_STANDING, "standing"));
         all.add(textField(CONFIGS.vehicleBlacklist, 1024)

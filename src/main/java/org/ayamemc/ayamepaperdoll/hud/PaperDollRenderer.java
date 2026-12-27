@@ -31,10 +31,11 @@ import net.minecraft.client.renderer.LightTexture;
 //? if >=1.21.10 {
 import net.minecraft.client.entity.ClientAvatarEntity;
 //?}
-//? if >=1.21.8 {
+//? if >=1.21.5 {
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.*;
-//?} else {
+//?}
+//? if <1.21.8 {
 /*import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -55,9 +56,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import org.ayamemc.ayamepaperdoll.config.Configs;
+import org.ayamemc.ayamepaperdoll.config.Configs.ArmorDisplayMode;
 import org.ayamemc.ayamepaperdoll.config.Configs.RotationMode;
 import org.ayamemc.ayamepaperdoll.hud.DataBackup.DataBackupEntry;
 import org.jetbrains.annotations.Nullable;
@@ -304,6 +307,7 @@ public class PaperDollRenderer {
         }
 
         var targetRenderState = extractRenderState(targetEntity, partialTicks, forceStanding);
+        applyArmorDisplay(targetRenderState);
         if (shouldLockRotationYaw()) {
             fixLockedCapeState(targetEntity, targetRenderState, partialTicks, origBodyYaw);
         }
@@ -375,7 +379,7 @@ public class PaperDollRenderer {
                             vehicle.getPosition(partialTicks).subtract(targetEntity.getPosition(partialTicks))
                                     .yRot((float) Math.toRadians(yawLerped)).toVector3f(),
                             CONFIGS.lightDegree.getValue(),
-                            partialTicks, graphics, bufferSource);
+                            partialTicks, graphics, bufferSource, false);
                 }
             }
 
@@ -386,7 +390,7 @@ public class PaperDollRenderer {
                     mirrored,
                     new Vector3f(0, (float) getPoseOffsetY(targetEntity, partialTicks, poseOffsetMethod), 0),
                     CONFIGS.lightDegree.getValue(),
-                    partialTicks, graphics, bufferSource);
+                    partialTicks, graphics, bufferSource, true);
         } finally {
             endPaperDollNameTagSuppression();
             if (cloakBackup != null) cloakBackup.restore();
@@ -444,6 +448,26 @@ public class PaperDollRenderer {
         double delta = (1.0F - eased) * travel;
         return basePosY + delta;
     }
+
+    //? if >=1.21.5 {
+    private static void applyArmorDisplay(EntityRenderState state) {
+        ArmorDisplayMode mode = CONFIGS.armorDisplay.getValue();
+        if (mode == ArmorDisplayMode.SHOW) return;
+        if (state instanceof LivingEntityRenderState livingState) {
+            livingState.headItem.clear();
+            livingState.wornHeadType = null;
+            livingState.wornHeadProfile = null;
+        }
+        if (state instanceof HumanoidRenderState humanoidState) {
+            humanoidState.headEquipment = ItemStack.EMPTY;
+            if (mode == ArmorDisplayMode.HIDE_ALL) {
+                humanoidState.chestEquipment = ItemStack.EMPTY;
+                humanoidState.legsEquipment = ItemStack.EMPTY;
+                humanoidState.feetEquipment = ItemStack.EMPTY;
+            }
+        }
+    }
+    //?}
 
     //? if >=1.21.8 {
     private static void fixLockedCapeState(LivingEntity targetEntity, EntityRenderState renderState, float partialTicks, float origBodyYaw) {
@@ -686,7 +710,7 @@ public class PaperDollRenderer {
     //?} else {
     /*@SuppressWarnings("deprecation")
     private void performRenderingLegacy(Entity targetEntity, double posX, double posY, double size, boolean mirror,
-                                        Vector3f offset, double lightDegree, float partialTicks, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource) {
+                                        Vector3f offset, double lightDegree, float partialTicks, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, boolean isTarget) {
         EntityRenderDispatcher entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
 
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
@@ -722,7 +746,7 @@ public class PaperDollRenderer {
             entityRenderDispatcher.overrideCameraOrientation(xyzRot);
 
             // #32: flush batches BEFORE popping modelViewStack so batched renderers (e.g. ImmediatelyFast) draw with the mirrored matrix
-            dispatchLegacyEntityRender(entityRenderDispatcher, targetEntity, offset, partialTicks, poseStack, guiGraphics, bufferSource);
+            dispatchLegacyEntityRender(entityRenderDispatcher, targetEntity, offset, partialTicks, poseStack, guiGraphics, bufferSource, isTarget);
             bufferSource.endBatch();
         } finally {
             modelViewStack.popMatrix();
@@ -766,7 +790,7 @@ public class PaperDollRenderer {
     }
     *///?}
 
-    //? if >=1.21.4 && <1.21.8 {
+    //? if =1.21.5 {
     /*private static void applyLegacyModelViewMatrix() {
     }
 
@@ -774,9 +798,30 @@ public class PaperDollRenderer {
         return new PaperDollPoseStack();
     }
 
-    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource) {
+    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, boolean isTarget) {
+        guiGraphics.drawSpecial(multiBufferSource -> {
+            if (isTarget && CONFIGS.armorDisplay.getValue() != ArmorDisplayMode.SHOW) {
+                EntityRenderer<? super Entity, ?> renderer = dispatcher.getRenderer(targetEntity);
+                EntityRenderState state = renderer.createRenderState(targetEntity, partialTicks);
+                applyArmorDisplay(state);
+                dispatcher.render(state, offset.x, offset.y, offset.z, poseStack, multiBufferSource, getLight(targetEntity, partialTicks));
+                return;
+            }
+            dispatcher.render(targetEntity, offset.x, offset.y, offset.z, partialTicks, poseStack, multiBufferSource, getLight(targetEntity, partialTicks));
+        });
+    }
+    *///?} else if =1.21.4 {
+    /*private static void applyLegacyModelViewMatrix() {
+    }
+
+    private static PoseStack createLegacyPoseStack() {
+        return new PaperDollPoseStack();
+    }
+
+    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, boolean isTarget) {
         guiGraphics.drawSpecial(multiBufferSource ->
-                dispatcher.render(targetEntity, offset.x, offset.y, offset.z, partialTicks, poseStack, multiBufferSource, getLight(targetEntity, partialTicks)));
+                renderWithLegacyArmorMask(targetEntity, isTarget, () ->
+                        dispatcher.render(targetEntity, offset.x, offset.y, offset.z, partialTicks, poseStack, multiBufferSource, getLight(targetEntity, partialTicks))));
     }
     *///?} else if <1.21.4 {
     /*private static void applyLegacyModelViewMatrix() {
@@ -788,17 +833,42 @@ public class PaperDollRenderer {
     }
 
     @SuppressWarnings("deprecation")
-    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource) {
+    private static void dispatchLegacyEntityRender(EntityRenderDispatcher dispatcher, Entity targetEntity, Vector3f offset, float partialTicks, PoseStack poseStack, GuiGraphics guiGraphics, MultiBufferSource.BufferSource bufferSource, boolean isTarget) {
         RotationMode mode = CONFIGS.rotationMode.getValue();
         final float rotationYaw = mode == RotationMode.UNLOCK
                 ? targetEntity.getYRot()
                 : mode == RotationMode.SMOOTH_LOCK
                 ? Mth.wrapDegrees(targetEntity.getYRot() - 180.0F)
                 : 0.0F;
-        RenderSystem.runAsFancy(() -> {
+        RenderSystem.runAsFancy(() -> renderWithLegacyArmorMask(targetEntity, isTarget, () -> {
             dispatcher.render(targetEntity, offset.x, offset.y, offset.z, rotationYaw, partialTicks, poseStack, bufferSource, getLight(targetEntity, partialTicks));
             bufferSource.endBatch();
-        });
+        }));
+    }
+    *///?}
+
+    //? if <1.21.5 {
+    /*private static void renderWithLegacyArmorMask(Entity targetEntity, boolean isTarget, Runnable renderAction) {
+        ArmorDisplayMode armorMode = CONFIGS.armorDisplay.getValue();
+        if (!isTarget || armorMode == ArmorDisplayMode.SHOW || !(targetEntity instanceof Player player)) {
+            renderAction.run();
+            return;
+        }
+        var armor = player.getInventory().armor;
+        ItemStack[] saved = new ItemStack[]{armor.get(0), armor.get(1), armor.get(2), armor.get(3)};
+        armor.set(3, ItemStack.EMPTY);
+        if (armorMode == ArmorDisplayMode.HIDE_ALL) {
+            armor.set(0, ItemStack.EMPTY);
+            armor.set(1, ItemStack.EMPTY);
+            armor.set(2, ItemStack.EMPTY);
+        }
+        try {
+            renderAction.run();
+        } finally {
+            for (int i = 0; i < 4; i++) {
+                armor.set(i, saved[i]);
+            }
+        }
     }
     *///?}
 

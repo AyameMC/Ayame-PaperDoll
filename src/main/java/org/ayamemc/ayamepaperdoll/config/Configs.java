@@ -60,6 +60,7 @@ public class Configs {
     public final SimpleNumericOption<Double> elytraOffsetY = new SimpleNumericOption<>(POSTURES_CATEGORY, AyamePaperDoll.path("elytra_offset_y"), -1.22, -3D, 3D);
     public final SimpleOption<Boolean> hurtFlash = new SimpleOption<>(DETAILS_CATEGORY, AyamePaperDoll.path("hurt_flash"), true);
     public final SimpleOption<Boolean> swingHands = new SimpleOption<>(DETAILS_CATEGORY, AyamePaperDoll.path("swing_hands"), true);
+    public final SimpleOption<ArmorDisplayMode> armorDisplay = new SimpleOption<>(DETAILS_CATEGORY, AyamePaperDoll.path("armor_display"), ArmorDisplayMode.SHOW);
     public final SimpleNumericOption<Double> lightDegree = new SimpleNumericOption<>(DETAILS_CATEGORY, AyamePaperDoll.path("light_degree"), 0D, -180D, 180D);
     public final SimpleOption<Boolean> useWorldLight = new SimpleOption<>(DETAILS_CATEGORY, AyamePaperDoll.path("use_world_light"), true);
     public final SimpleNumericOption<Integer> worldLightMin = new SimpleNumericOption<>(DETAILS_CATEGORY, AyamePaperDoll.path("world_light_min"), 2, 0, 15);
@@ -178,6 +179,10 @@ public class Configs {
 
     public enum RotationMode {
         UNLOCK, LOCK, SMOOTH_LOCK
+    }
+
+    public enum ArmorDisplayMode {
+        SHOW, HIDE_HELMET, HIDE_ALL
     }
 
     @FunctionalInterface

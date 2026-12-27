@@ -151,5 +151,10 @@
   "config.ayame_paperdoll.option.vehicle_blacklist.desc": "Comma-separated vehicle entity IDs to skip rendering (supports trailing '*' wildcard, e.g., create:*).",
   "config.ayame_paperdoll.screen.why.standing": "Does nothing while Posture Offset Method is Force Standing.",
   "config.ayame_paperdoll.screen.why.render_vehicle": "Needs Render Vehicle (and Posture Offset Method not Force Standing).",
-  "config.ayame_paperdoll.screen.why.auto_hide": "Needs Hide When Idle."
+  "config.ayame_paperdoll.screen.why.auto_hide": "Needs Hide When Idle.",
+  "config.ayame_paperdoll.option.armor_display": "Armor Display",
+  "config.ayame_paperdoll.option.armor_display.desc": "Choose which equipped armor appears on the paper doll (does not affect in-world rendering).\n\n§eShow All§r: Show all equipped armor.\n§eHide Helmet§r: Hide helmet and worn head items so your face stays visible.\n§eHide All§r: Hide all armor slots.",
+  "config.ayame_paperdoll.enum.ArmorDisplayMode.SHOW": "Show All",
+  "config.ayame_paperdoll.enum.ArmorDisplayMode.HIDE_HELMET": "Hide Helmet",
+  "config.ayame_paperdoll.enum.ArmorDisplayMode.HIDE_ALL": "Hide All"
 }
